@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FriendsConnect Features — Zyvira Studios</title>
+<meta name="description" content="FriendsConnect ke features: Feed, real-time Chats, Profile, Google login aur photo sharing — by Zyvira Studios.">
+<link rel="icon" type="image/png" href="zyvira-studios-icon.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0f0f16;color:#f2f2f7;min-height:100vh;line-height:1.6}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px 64px}
+header{position:sticky;top:0;z-index:10;background:rgba(15,15,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid #232336}
+.hbar{max-width:1020px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff}
+.brand img{width:44px;height:44px;border-radius:12px}
+.brand .name{font-size:20px;font-weight:800}
+.grad{background:linear-gradient(90deg,#ff2e88,#8b3dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#c9c9da;text-decoration:none;font-weight:600;font-size:15px;padding:8px 13px;border-radius:999px}
+nav a:hover,nav a.active{color:#fff;background:linear-gradient(90deg,rgba(255,46,136,.25),rgba(139,61,255,.25))}
+.hero{text-align:center;padding:48px 8px 26px}
+.hero img.logo{width:min(420px,86vw);border-radius:22px}
+.hero h1{font-size:clamp(30px,6vw,48px);margin:26px 0 12px;line-height:1.14}
+.hero p{color:#b9b9c9;font-size:17px;max-width:620px;margin:0 auto 22px}
+h2{font-size:26px;margin:46px 0 16px}
+h3{font-size:21px;margin-bottom:8px}
+p.lead{color:#c9c9da;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+.card{background:#1a1a26;border:1px solid #2a2a3d;border-radius:20px;padding:24px}
+.card img{width:100%;border-radius:14px;margin-bottom:16px;display:block}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff7ab8;background:rgba(255,46,136,.12);padding:5px 11px;border-radius:999px;margin-bottom:13px}
+.card p,.post p{color:#b9b9c9;margin-bottom:14px}
+.btn{display:inline-block;text-decoration:none;font-weight:700;color:#fff;background:linear-gradient(90deg,#ff2e88,#8b3dff);padding:12px 21px;border-radius:12px;margin:0 8px 8px 0}
+.btn.ghost{background:transparent;border:1px solid #3a3a52;color:#e8e8f2}
+.post{max-width:780px;margin:0 auto}
+.post .hero-img{width:100%;border-radius:22px;margin:18px 0 8px;display:block}
+.post .dark-img{width:min(360px,88vw);border-radius:22px;margin:14px auto;display:block}
+.post h2{margin-top:38px}
+.steps{counter-reset:step;list-style:none;margin:14px 0}
+.steps li{background:#1a1a26;border:1px solid #2a2a3d;border-radius:16px;padding:16px 18px 16px 62px;position:relative;margin-bottom:12px;color:#d7d7e6}
+.steps li::before{counter-increment:step;content:counter(step);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ff2e88,#8b3dff);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.note{background:rgba(139,61,255,.12);border:1px solid rgba(139,61,255,.4);border-radius:16px;padding:18px 20px;margin:22px 0;color:#e3dcff}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:18px 0}
+.feat .card{padding:20px}
+.feat .ico{font-size:26px;margin-bottom:8px}
+footer{text-align:center;color:#8a8aa0;margin-top:60px;font-size:14px;line-height:1.8;border-top:1px solid #232336;padding-top:26px}
+footer a{color:#c9a7ff;text-decoration:none}
+@media(max-width:640px){nav{margin-left:0} .hero{padding-top:32px}}
+</style>
+</head>
+<body>
+<header><div class="hbar">
+<a class="brand" href="index.html"><img src="zyvira-studios-icon.png" alt="Zyvira Studios logo"><span class="name">Zyvira <span class="grad">Studios</span></span></a>
+<nav><a href="index.html">Home</a><a href="friendsconnect.html" class=active>FriendsConnect</a><a href="android.html">Android</a><a href="iphone.html">iPhone</a><a href="games.html">Games</a></nav>
+</div></header>
+<div class="wrap">
+
+<article class="post">
+<section class="hero" style="padding-bottom:6px">
+<span class="tag">Social App · Live</span>
+<h1>FriendsConnect</h1>
+<p>Feed, chats aur dost — sab ek jagah, dark purple theme ke saath. Ye Zyvira Studios ki pehli app hai aur abhi live hai.</p>
+<a class="btn" href="https://mushussain54-rgb.github.io/friendsconnect/">Open App</a>
+<a class="btn ghost" href="android.html">Android APK</a>
+<a class="btn ghost" href="iphone.html">iPhone Guide</a>
+</section>
+<img class="hero-img" src="app-screens.jpg" alt="FriendsConnect ke teen main screens: Feed, Chats, Profile">
+<p style="text-align:center">Feed, Chats aur Profile — teenon main screens, neeche asaan navigation ke saath.</p>
+
+<h2>Google Login — ek tap mein andar</h2>
+<p class="lead">Koi naya password yaad nahi rakhna. <strong>Continue with Google</strong> dabao, apna Google account chuno, aur app khul jayegi. Tumhara naam aur photo profile mein khud aa jayenge. Sirf login kiye hue log hi app dekh sakte hain.</p>
+
+<h2>News Feed — post karo, like karo</h2>
+<div class="feat">
+<div class="card"><div class="ico">📝</div><h3>Text + Photo Posts</h3><p>"What's on your mind?" mein likho, chaho to photo bhi lagao — sirf photo wali post bhi chalti hai.</p></div>
+<div class="card"><div class="ico">❤️</div><h3>Like &amp; Comments</h3><p>Doston ki posts like karo, comment mein baat karo. Sab ko sab ki posts real-time nazar aati hain.</p></div>
+<div class="card"><div class="ico">🗑️</div><h3>Apni Post, Apna Control</h3><p>Apni post kabhi bhi delete kar sakte ho. Doosre ki post koi nahi chher sakta.</p></div>
+</div>
+
+<h2>Chats — real-time baat cheet</h2>
+<p class="lead">Chats mein dost ko <strong>naam se search</strong> karo aur chat shuru karo. Message bhejte hi doosre ke paas foran pohanchta hai — page refresh nahi karna padta. Text ke saath <strong>photo bhi bhej</strong> sakte ho, sirf photo wala message bhi chalta hai.</p>
+
+<h2>Profile — tumhari pehchan</h2>
+<p class="lead">Profile par tumhari photo, naam, doston ki list aur tumhari apni posts ki grid hai. Naam aur photo kabhi bhi badal sakte ho — naya naam search mein foran aane lagta hai.</p>
+<img class="dark-img" src="app-dark.jpg" alt="FriendsConnect dark purple feed">
+<p style="text-align:center">Dark purple theme — raat ko bhi aankhon par halka, dekhne mein premium.</p>
+
+<h2>Photo Sharing</h2>
+<p class="lead">Photo post mein bhi lagti hai aur chat mein bhi. App photo ko khud chhota kar deti hai taake jaldi upload ho aur data kam lage — tumhe kuch karne ki zaroorat nahi.</p>
+
+<div class="note"><strong>🎙️ Voice aur video calls jald aa rahi hain (Phase 2).</strong> Calls internet ke zariye hongi, bilkul WhatsApp call ki tarah — SIM balance nahi katega. Abhi calls live nahi hain, jab aayengi to wohi app update ho jayegi, naya account nahi banana padega.</div>
+
+<h2>Abhi shuru karo</h2>
+<p class="lead">Link kholo, Google se login karo, pehli post karo — aur yehi link doston ko bhej do.</p>
+<a class="btn" href="https://mushussain54-rgb.github.io/friendsconnect/">Open FriendsConnect</a>
+<a class="btn ghost" href="android.html">Android par install karo</a>
+<a class="btn ghost" href="iphone.html">iPhone par add karo</a>
+</article>
+
+<footer>© 2026 Zyvira Studios · <a href="friendsconnect.html">FriendsConnect</a> · <a href="android.html">Android APK</a> · <a href="iphone.html">iPhone</a> · <a href="games.html">Games</a><br>Made with passion in Pakistan</footer>
+</div>
+</body>
+</html>
