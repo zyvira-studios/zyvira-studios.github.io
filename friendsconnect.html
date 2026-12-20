@@ -46,6 +46,15 @@ p.lead{color:#c9c9da;font-size:17px}
 .feat .ico{font-size:26px;margin-bottom:8px}
 footer{text-align:center;color:#8a8aa0;margin-top:60px;font-size:14px;line-height:1.8;border-top:1px solid #232336;padding-top:26px}
 footer a{color:#c9a7ff;text-decoration:none}
+/* ===== Ad spaces (Adsterra / Monetag banner + native only) ===== */
+.ad-slot{margin:28px auto;text-align:center;border:1.5px dashed rgba(201,167,255,.38);border-radius:16px;background:linear-gradient(135deg,rgba(255,46,136,.06),rgba(139,61,255,.09));color:#8a8aa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;overflow:hidden;max-width:100%}
+.ad-slot .ad-label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#a78bca}
+.ad-slot .ad-size{font-size:12px}
+.ad-leaderboard{width:728px;min-height:90px}
+.ad-rectangle{width:300px;min-height:250px}
+.ad-native{width:100%;min-height:120px}
+.ad-in-grid{grid-column:1/-1;margin:0}
+@media(max-width:760px){.ad-leaderboard{width:320px;min-height:50px}}
 @media(max-width:640px){nav{margin-left:0} .hero{padding-top:32px}}
 </style>
 </head>
@@ -67,6 +76,8 @@ footer a{color:#c9a7ff;text-decoration:none}
 </section>
 <img class="hero-img" src="app-screens.jpg" alt="FriendsConnect ke teen main screens: Feed, Chats, Profile">
 <p style="text-align:center">Feed, Chats aur Profile — teenon main screens, neeche asaan navigation ke saath.</p>
+<!-- ADSTERRA/MONETAG CODE YAHAN LAGAO: 728×90 leaderboard (mobile 320×50) — placeholder text hata kar sirf EK network (Adsterra YA Monetag) ka code is slot mein lagana, dono ka nahi -->
+<div class="ad-slot ad-leaderboard" data-ad-slot="leaderboard-top"><span class="ad-label">Advertisement</span><span class="ad-size">Ad Space · 728×90 leaderboard (mobile 320×50)</span></div>
 
 <h2>Google Login — ek tap mein andar</h2>
 <p class="lead">Koi naya password yaad nahi rakhna. <strong>Continue with Google</strong> dabao, apna Google account chuno, aur app khul jayegi. Tumhara naam aur photo profile mein khud aa jayenge. Sirf login kiye hue log hi app dekh sakte hain.</p>
@@ -81,6 +92,8 @@ footer a{color:#c9a7ff;text-decoration:none}
 <h2>Chats — real-time baat cheet</h2>
 <p class="lead">Chats mein dost ko <strong>naam se search</strong> karo aur chat shuru karo. Message bhejte hi doosre ke paas foran pohanchta hai — page refresh nahi karna padta. Text ke saath <strong>photo bhi bhej</strong> sakte ho, sirf photo wala message bhi chalta hai.</p>
 
+<!-- ADSTERRA/MONETAG CODE YAHAN LAGAO: 300×250 rectangle — placeholder text hata kar sirf EK network (Adsterra YA Monetag) ka code is slot mein lagana, dono ka nahi -->
+<div class="ad-slot ad-rectangle" data-ad-slot="rectangle-1"><span class="ad-label">Advertisement</span><span class="ad-size">Ad Space · 300×250 rectangle</span></div>
 <h2>Profile — tumhari pehchan</h2>
 <p class="lead">Profile par tumhari photo, naam, doston ki list aur tumhari apni posts ki grid hai. Naam aur photo kabhi bhi badal sakte ho — naya naam search mein foran aane lagta hai.</p>
 <img class="dark-img" src="app-dark.jpg" alt="FriendsConnect dark purple feed">
@@ -96,9 +109,11 @@ footer a{color:#c9a7ff;text-decoration:none}
 <a class="btn" href="https://mushussain54-rgb.github.io/friendsconnect/">Open FriendsConnect</a>
 <a class="btn ghost" href="android.html">Android par install karo</a>
 <a class="btn ghost" href="iphone.html">iPhone par add karo</a>
+<!-- ADSTERRA/MONETAG CODE YAHAN LAGAO: 728×90 leaderboard (mobile 320×50) — placeholder text hata kar sirf EK network (Adsterra YA Monetag) ka code is slot mein lagana, dono ka nahi -->
+<div class="ad-slot ad-leaderboard" data-ad-slot="leaderboard-bottom"><span class="ad-label">Advertisement</span><span class="ad-size">Ad Space · 728×90 leaderboard (mobile 320×50)</span></div>
 </article>
 
-<footer>© 2026 Zyvira Studios · <a href="friendsconnect.html">FriendsConnect</a> · <a href="android.html">Android APK</a> · <a href="iphone.html">iPhone</a> · <a href="games.html">Games</a><br>Made with passion in Pakistan</footer>
+<footer>© 2026 Zyvira Studios · <a href="friendsconnect.html">FriendsConnect</a> · <a href="android.html">Android APK</a> · <a href="iphone.html">iPhone</a> · <a href="games.html">Games</a><br><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a><br>Made with passion in Pakistan</footer>
 </div>
 </body>
 </html>

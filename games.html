@@ -46,6 +46,15 @@ p.lead{color:#c9c9da;font-size:17px}
 .feat .ico{font-size:26px;margin-bottom:8px}
 footer{text-align:center;color:#8a8aa0;margin-top:60px;font-size:14px;line-height:1.8;border-top:1px solid #232336;padding-top:26px}
 footer a{color:#c9a7ff;text-decoration:none}
+/* ===== Ad spaces (Adsterra / Monetag banner + native only) ===== */
+.ad-slot{margin:28px auto;text-align:center;border:1.5px dashed rgba(201,167,255,.38);border-radius:16px;background:linear-gradient(135deg,rgba(255,46,136,.06),rgba(139,61,255,.09));color:#8a8aa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;overflow:hidden;max-width:100%}
+.ad-slot .ad-label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#a78bca}
+.ad-slot .ad-size{font-size:12px}
+.ad-leaderboard{width:728px;min-height:90px}
+.ad-rectangle{width:300px;min-height:250px}
+.ad-native{width:100%;min-height:120px}
+.ad-in-grid{grid-column:1/-1;margin:0}
+@media(max-width:760px){.ad-leaderboard{width:320px;min-height:50px}}
 @media(max-width:640px){nav{margin-left:0} .hero{padding-top:32px}}
 </style>
 </head>
@@ -61,6 +70,8 @@ footer a{color:#c9a7ff;text-decoration:none}
 <h1>Zyvira <span class="grad">Games</span></h1>
 <p>Hamari games yahan milengi. Har game ke liye ek hi <strong>Zyvira ID</strong> hogi — sirf games ke liye.</p>
 </section>
+<!-- ADSTERRA/MONETAG CODE YAHAN LAGAO: 728×90 leaderboard (mobile 320×50) — placeholder text hata kar sirf EK network (Adsterra YA Monetag) ka code is slot mein lagana, dono ka nahi -->
+<div class="ad-slot ad-leaderboard" data-ad-slot="leaderboard-top"><span class="ad-label">Advertisement</span><span class="ad-size">Ad Space · 728×90 leaderboard (mobile 320×50)</span></div>
 <div class="note" style="max-width:780px;margin-left:auto;margin-right:auto"><strong>🎮 Zyvira ID sirf games ke liye hai.</strong> Player ka naam, level aur score Zyvira ID mein save hoga, taake har game mein tumhari pehchan aur progress saath chale. FriendsConnect ka Google login is se alag hai — dono ek doosre mein mix nahi honge.</div>
 <h2>Abhi Khelo</h2>
 <div class="grid">
@@ -76,6 +87,8 @@ footer a{color:#c9a7ff;text-decoration:none}
 <p>Space mein apni ship chalao — dushman ships aur asteroids ki waves upar se aa rahi hain, aur wave 2 se dushman wapas fire bhi karega. Heal, rapid fire, shield aur spread shot pickups uthao, waves clear karo, score banao.</p>
 <a class="btn" href="game-neon-strike.html">▶ Play Zyvira Neon Strike</a>
 </div>
+<!-- ADSTERRA/MONETAG CODE YAHAN LAGAO: native / in-feed — placeholder text hata kar sirf EK network (Adsterra YA Monetag) ka code is slot mein lagana, dono ka nahi -->
+<div class="ad-slot ad-native ad-in-grid" data-ad-slot="infeed-1"><span class="ad-label">Advertisement</span><span class="ad-size">Ad Space · native / in-feed</span></div>
 <div class="card">
 <span class="tag">Coming Soon</span>
 <h3>More Games Jald</h3>
@@ -84,7 +97,10 @@ footer a{color:#c9a7ff;text-decoration:none}
 </div>
 </div>
 
-<footer>© 2026 Zyvira Studios · <a href="friendsconnect.html">FriendsConnect</a> · <a href="android.html">Android APK</a> · <a href="iphone.html">iPhone</a> · <a href="games.html">Games</a><br>Made with passion in Pakistan</footer>
+<!-- ADSTERRA/MONETAG CODE YAHAN LAGAO: 728×90 leaderboard (mobile 320×50) — placeholder text hata kar sirf EK network (Adsterra YA Monetag) ka code is slot mein lagana, dono ka nahi -->
+<div class="ad-slot ad-leaderboard" data-ad-slot="leaderboard-bottom"><span class="ad-label">Advertisement</span><span class="ad-size">Ad Space · 728×90 leaderboard (mobile 320×50)</span></div>
+
+<footer>© 2026 Zyvira Studios · <a href="friendsconnect.html">FriendsConnect</a> · <a href="android.html">Android APK</a> · <a href="iphone.html">iPhone</a> · <a href="games.html">Games</a><br><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a><br>Made with passion in Pakistan</footer>
 </div>
 </body>
 </html>

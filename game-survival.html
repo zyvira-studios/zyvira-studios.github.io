@@ -37,6 +37,14 @@
   .cornerbtns{position:fixed;right:12px;bottom:12px;z-index:7;display:flex;gap:8px}
   .cornerbtns button{cursor:pointer;border:1px solid #2a2a3d;background:rgba(26,26,38,.9);color:#fff;font-weight:800;border-radius:999px;padding:10px 14px;font-size:14px}
   footer{position:fixed;left:12px;bottom:12px;z-index:5;color:#8a8aa0;font-size:12px;background:rgba(15,15,22,.7);padding:6px 10px;border-radius:999px}
+
+  /* Ad space (Adsterra/Monetag 320x50 banner) — start panel ke andar, canvas se bahar */
+  .panel{max-height:94dvh;overflow-y:auto}
+  .ad-slot-game{width:320px;max-width:100%;min-height:50px;margin:14px auto 4px;border:1.5px dashed rgba(201,167,255,.38);border-radius:12px;background:linear-gradient(135deg,rgba(255,46,136,.06),rgba(139,61,255,.09));color:#8a8aa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px;overflow:hidden}
+  .ad-slot-game .ad-label{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#a78bca}
+  .ad-slot-game .ad-size{font-size:11px}
+  .footlinks{margin-top:10px;font-size:12px;color:#8a8aa0}
+  .footlinks a{color:#c9a7ff;text-decoration:none}
 </style>
 </head>
 <body>
@@ -83,6 +91,9 @@
       📱 Mobile: <b>left joystick</b> se move, <b>right joystick</b> se aim + fire (jis taraf ghumao ge, usi taraf goli chalegi).<br>
       ❤️ Dil = health, ⚡ bijli = rapid fire, 🔱 teen goliyan = spread shot.
     </div>
+    <!-- ADSTERRA/MONETAG CODE YAHAN LAGAO: 320x50 banner — placeholder text hata kar sirf EK network (Adsterra YA Monetag) ka code is slot mein lagana, dono ka nahi -->
+    <div class="ad-slot-game" data-ad-slot="game-banner"><span class="ad-label">Advertisement</span><span class="ad-size">Ad Space · 320×50</span></div>
+    <div class="footlinks"><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a></div>
   </div>
 </div>
 

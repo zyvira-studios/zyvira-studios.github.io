@@ -51,6 +51,14 @@ header{background:rgba(15,15,22,.95);border-bottom:1px solid #232336;flex:0 0 au
 .finalgrid div{background:#12121e;border:1px solid #2a2a3d;border-radius:14px;padding:12px 4px;font-size:11px;color:#8a8aa0;text-transform:uppercase;letter-spacing:.05em}
 .finalgrid b{display:block;font-size:22px;color:#fff;margin-top:2px}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.hudbox{padding:5px 9px;font-size:11px}.hudbox b{font-size:15px}#hpWrap{max-width:150px}}
+
+/* Ad space (Adsterra/Monetag 320x50 banner) — canvas ke neeche alag bar, overlap nahi */
+.ad-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:6px 10px;background:rgba(15,15,22,.95);border-top:1px solid #232336;z-index:20}
+.ad-slot-game{width:320px;max-width:100%;min-height:50px;border:1.5px dashed rgba(201,167,255,.38);border-radius:12px;background:linear-gradient(135deg,rgba(255,46,136,.06),rgba(139,61,255,.09));color:#8a8aa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px;overflow:hidden}
+.ad-slot-game .ad-label{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#a78bca}
+.ad-slot-game .ad-size{font-size:11px}
+.footlinks{font-size:12px;color:#8a8aa0}
+.footlinks a{color:#c9a7ff;text-decoration:none}
 </style>
 </head>
 <body>
@@ -124,6 +132,12 @@ header{background:rgba(15,15,22,.95);border-bottom:1px solid #232336;flex:0 0 au
     <button class="btn ghost" id="menuBtn">Menu</button>
   </div>
 </div>
+</div>
+
+<div class="ad-bar">
+<!-- ADSTERRA/MONETAG CODE YAHAN LAGAO: 320x50 banner — placeholder text hata kar sirf EK network (Adsterra YA Monetag) ka code is slot mein lagana, dono ka nahi -->
+<div class="ad-slot-game" data-ad-slot="game-banner"><span class="ad-label">Advertisement</span><span class="ad-size">Ad Space · 320×50</span></div>
+<div class="footlinks"><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a></div>
 </div>
 
 <script>

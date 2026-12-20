@@ -46,6 +46,15 @@ p.lead{color:#c9c9da;font-size:17px}
 .feat .ico{font-size:26px;margin-bottom:8px}
 footer{text-align:center;color:#8a8aa0;margin-top:60px;font-size:14px;line-height:1.8;border-top:1px solid #232336;padding-top:26px}
 footer a{color:#c9a7ff;text-decoration:none}
+/* ===== Ad spaces (Adsterra / Monetag banner + native only) ===== */
+.ad-slot{margin:28px auto;text-align:center;border:1.5px dashed rgba(201,167,255,.38);border-radius:16px;background:linear-gradient(135deg,rgba(255,46,136,.06),rgba(139,61,255,.09));color:#8a8aa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;overflow:hidden;max-width:100%}
+.ad-slot .ad-label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#a78bca}
+.ad-slot .ad-size{font-size:12px}
+.ad-leaderboard{width:728px;min-height:90px}
+.ad-rectangle{width:300px;min-height:250px}
+.ad-native{width:100%;min-height:120px}
+.ad-in-grid{grid-column:1/-1;margin:0}
+@media(max-width:760px){.ad-leaderboard{width:320px;min-height:50px}}
 @media(max-width:640px){nav{margin-left:0} .hero{padding-top:32px}}
 </style>
 </head>
@@ -63,6 +72,8 @@ footer a{color:#c9a7ff;text-decoration:none}
 <p>iPhone par bhi FriendsConnect home screen icon ke saath full-screen chalti hai. Tareeqa sirf ek minute ka hai.</p>
 <a class="btn" href="https://mushussain54-rgb.github.io/friendsconnect/">App Ka Link Kholo</a>
 </section>
+<!-- ADSTERRA/MONETAG CODE YAHAN LAGAO: 728×90 leaderboard (mobile 320×50) — placeholder text hata kar sirf EK network (Adsterra YA Monetag) ka code is slot mein lagana, dono ka nahi -->
+<div class="ad-slot ad-leaderboard" data-ad-slot="leaderboard-top"><span class="ad-label">Advertisement</span><span class="ad-size">Ad Space · 728×90 leaderboard (mobile 320×50)</span></div>
 <img class="dark-img" src="app-dark.jpg" alt="FriendsConnect dark purple theme">
 <div class="note"><strong>Sach baat pehle:</strong> FriendsConnect abhi App Store par nahi hai. Apple par asal app daalne ke liye mehnga developer account lagta hai, is liye abhi ke liye neeche wala free tareeqa hai — result bilkul installed app jaisa milta hai: icon, naam aur full-screen.</div>
 <h2>Home screen par add karne ka tareeqa</h2>
@@ -80,11 +91,13 @@ footer a{color:#c9a7ff;text-decoration:none}
 <div class="card"><div class="ico">🔄</div><h3>Khud Update</h3><p>Naya version aaye to kuch install nahi karna — app khud nayi ho jayegi, data mehfooz rahega.</p></div>
 </div>
 <p class="lead">Wohi link, wohi Google login, wohi dost aur chats — Android walon ke saath bhi baat ho sakegi, kyunki app ek hi hai.</p>
+<!-- ADSTERRA/MONETAG CODE YAHAN LAGAO: 300×250 rectangle — placeholder text hata kar sirf EK network (Adsterra YA Monetag) ka code is slot mein lagana, dono ka nahi -->
+<div class="ad-slot ad-rectangle" data-ad-slot="rectangle-1"><span class="ad-label">Advertisement</span><span class="ad-size">Ad Space · 300×250 rectangle</span></div>
 <a class="btn" href="https://mushussain54-rgb.github.io/friendsconnect/">FriendsConnect Kholo</a>
 <a class="btn ghost" href="android.html">Android wala tareeqa</a>
 </article>
 
-<footer>© 2026 Zyvira Studios · <a href="friendsconnect.html">FriendsConnect</a> · <a href="android.html">Android APK</a> · <a href="iphone.html">iPhone</a> · <a href="games.html">Games</a><br>Made with passion in Pakistan</footer>
+<footer>© 2026 Zyvira Studios · <a href="friendsconnect.html">FriendsConnect</a> · <a href="android.html">Android APK</a> · <a href="iphone.html">iPhone</a> · <a href="games.html">Games</a><br><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a><br>Made with passion in Pakistan</footer>
 </div>
 </body>
 </html>
