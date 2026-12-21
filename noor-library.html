@@ -777,7 +777,7 @@ async function downloadAllOffline(){
    const url=urls[idx++];
    try{
     const hit=await cache.match(url);
-    if(!hit){const res=await fetch(url);if(res.ok)await cache.put(url,res.clone());else failed++;}
+    if(!hit){let res=await fetch(url);if(!res.ok&&res.status!==404){res=await fetch(url)}if(res.ok)await cache.put(url,res.clone());else if(res.status!==404)failed++;}
    }catch(e){failed++}
    done++;
    const pct=Math.round(done/urls.length*100);
