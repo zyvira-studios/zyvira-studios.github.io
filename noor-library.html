@@ -103,6 +103,7 @@ ul.tight{line-height:1.9;padding-left:20px;margin:6px 0}
 <button class="tile" onclick="showView('hadith')"><span class="ic">🕌</span><b>Ahadith</b><span>Bukhari, Muslim aur tamam bari kitabein</span></button>
 <button class="tile" onclick="showView('books')"><span class="ic">📚</span><b>Islamic Books</b><span>Seerat, duayein, namaz, kalimas</span></button>
 <button class="tile" onclick="showView('more')"><span class="ic">🤲</span><b>Namaz o Tasbeeh</b><span>Auqaat, tasbeeh, zakat calculator</span></button>
+<button class="tile" onclick="showView('tafseer')"><span class="ic">📗</span><b>Tafseer</b><span>Ibn Kathir Urdu + 4 aur Urdu tafseerein</span></button>
 <button class="tile" onclick="showView('duas')"><span class="ic">🤲</span><b>Masnoon Duayein</b><span>Khana, sona, safar, ghar, masjid ki duayein</span></button>
 <button class="tile" onclick="showView('lists')"><span class="ic">✅</span><b>Halal / Haram</b><span>Khana, kamai aur aamaal ki mukammal lists</span></button>
 <button class="tile" onclick="showView('lists')"><span class="ic">📋</span><b>Tamam Lists</b><span>99 Naam, islami maheenay, aham din</span></button>
@@ -144,6 +145,17 @@ ul.tight{line-height:1.9;padding-left:20px;margin:6px 0}
 <div id="booksList"></div>
 </div>
 <div id="bookReader" style="display:none"></div>
+</section>
+
+<section class="view" id="view-tafseer">
+<div id="tafseerListWrap">
+<h2>Tafseer-e-Quran</h2>
+<p class="muted">Har ayat ki tafseer Urdu mein — kitab chuno, phir surah kholo. Quran parhte hue har ayat par <b>Tafseer</b> button bhi hai.</p>
+<div id="tafseerBooks"></div>
+<input id="tafseerSurahSearch" placeholder="Surah talash karo…" oninput="filterTafseerSurahs()">
+<div id="tafseerSurahList" class="loading"><div class="spinner"></div>Surah list load ho rahi hai…</div>
+</div>
+<div id="tafseerReader" style="display:none"></div>
 </section>
 
 <section class="view" id="view-duas">
@@ -204,7 +216,7 @@ ul.tight{line-height:1.9;padding-left:20px;margin:6px 0}
 <p id="zakatResult" style="font-size:17px"></p></div>
 </section>
 <footer>
-Quran text o tarjuma: AlQuran Cloud (Islamic Network) &bull; Ahadith: open Hadith API (fawazahmed0) &bull; Namaz auqaat: Aladhan<br>
+Quran text o tarjuma: AlQuran Cloud (Islamic Network) &bull; Ahadith: open Hadith API (fawazahmed0) &bull; Namaz auqaat: Aladhan &bull; Tafseer: spa5k Tafsir API (Quran.com sources)<br>
 Noor Library by Zyvira Studios — sadqa-e-jariya ke liye doston ke saath share karo 🤲
 </footer>
 </main>
@@ -237,7 +249,7 @@ document.documentElement.style.setProperty('--arabic-size',fontSize+'px');
 async function loadSurahs(){
  try{
   const r=await fetch('https://api.alquran.cloud/v1/surah');const j=await r.json();
-  surahs=j.data;renderSurahs(surahs);
+  surahs=j.data;renderSurahs(surahs);renderTafseerSurahs(surahs);
  }catch(e){fail($('surahList'))}
 }
 function renderSurahs(list){
@@ -281,10 +293,10 @@ function closeQuranReader(){$('quranReader').style.display='none';$('quranListWr
 function ayahCard(ar,ur,en,audio,ref,label){
  return '<div class="ayah"><div class="ayahhead"><span>'+esc(ref)+'</span><span>'
  +(audio?'<button class="iconbtn" onclick="playAudio(\''+esc(audio)+'\')">▶ Tilawat</button> ':'')
- +'<button class="iconbtn" onclick="toggleBookmark(\''+esc(ref)+'\',\''+esc(label)+'\')">🔖</button></span></div>'
+ +'<button class="iconbtn" onclick="toggleBookmark(\''+esc(ref)+'\',\''+esc(label)+'\')">🔖</button> <button class="iconbtn" onclick="showAyahTafseer(\''+esc(ref)+'\')">📗 Tafseer</button></span></div>'
  +'<div class="arabic">'+esc(ar)+'</div>'
  +'<div class="urdu">'+esc(ur)+'</div>'
- +'<div class="english" style="display:'+(showEnglish?'block':'none')+'">'+esc(en)+'</div></div>';
+ +'<div class="english" style="display:'+(showEnglish?'block':'none')+'">'+esc(en)+'</div><div id="taf-'+esc(ref.replace(':','-'))+'"></div></div>';
 }
 async function openSurah(n){
  const r=$('quranReader');$('quranListWrap').style.display='none';r.style.display='block';loading(r,'Surah load ho rahi hai…');window.scrollTo({top:0});
@@ -654,6 +666,7 @@ function offlineUrls(){
   urls.push('https://api.aladhan.com/v1/hijriCalendarByCity/'+(hm>9?hy+1:hy)+'/9?city='+city+'&country=Pakistan&method=1&school=1');
  }catch(e){}
  urls.push('https://api.aladhan.com/v1/asmaAlHusna');
+ ['ur-tafseer-ibn-e-kaseer','ur-tazkirul-quran'].forEach(ed=>{for(let i=1;i<=114;i++)urls.push(TAFSEER_BASE+ed+'/'+i+'.json')});
  return urls;
 }
 let downloading=false;
@@ -675,7 +688,7 @@ async function downloadAllOffline(){
   $('dlProgress').style.width=pct+'%';
   const msg='Sab kuch save ho raha hai: '+done+' / '+urls.length+' ('+pct+'%) — app band mat karo';$('dlStatus').textContent=msg;const hs=$('homeDlStatus');if(hs)hs.textContent=msg;const hp=$('homeDlProgress');if(hp)hp.style.width=pct+'%';
  }
- store.set('offlineDownloaded',{at:new Date().toISOString(),total:urls.length,failed});
+ store.set('offlineDownloaded',{at:new Date().toISOString(),total:urls.length,failed,v:3});
  downloading=false;btn.disabled=false;btn.textContent='⬇️ Dobara Check Karo (agar kuch reh gaya ho)';
  $('dlStatus').innerHTML=failed===0?'✅ <b>Sab kuch download ho gaya!</b> Ab internet band karke test karo — Quran, Ahadith, tables sab khulenge.':'⚠️ Download mukammal hua lekin '+failed+' cheezein fail huin. Internet check karke dobara button dabao, jo reh gaya wo aa jayega.';
  renderOfflineHome();
@@ -691,7 +704,7 @@ async function checkOfflineStatus(){
 }
 function renderOfflineHome(){
  const saved=store.get('offlineDownloaded',null);
- if(saved&&saved.failed===0){
+ if(saved&&saved.failed===0&&saved.v===3){
   $('offlineHomeCard').innerHTML='<h2>✅ Sab Kuch Save Hai — Offline Tayyar</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p>';
  }else{
   $('offlineHomeCard').innerHTML='<h2>⬇️ Sab Kuch Khud Save Ho Raha Hai</h2><p class="muted">Alag se download nahi karna — app pehli dafa khulte hi poora Quran, tamam Ahadith aur tables khud save kar leti hai. Bas pehli dafa app thodi der khuli rakho.</p><div class="progress"><div id="homeDlProgress"></div></div><p class="muted" id="homeDlStatus">Save shuru honay wala hai…</p>';
@@ -700,11 +713,86 @@ function renderOfflineHome(){
 if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){
  navigator.serviceWorker.register('noor-sw.js').catch(()=>{});
 }
+
+/* ---------- TAFSEER ---------- */
+const TAFSEER_BASE='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/';
+const TAFSEER_BOOKS=[
+ {id:'ur-tafseer-ibn-e-kaseer',name:'Tafseer Ibn Kathir',author:'Hafiz Ibn Kathir (Urdu)',lang:'ur'},
+ {id:'ur-tazkirul-quran',name:'Tazkirul Quran',author:'Maulana Wahiduddin Khan (Urdu)',lang:'ur'},
+ {id:'ur-tafsir-bayan-ul-quran',name:'Bayan-ul-Quran',author:'Dr. Israr Ahmad (Urdu)',lang:'ur'},
+ {id:'ur-tafsir-fe-zalul-quran-syed-qatab',name:'Fi Zilal al-Quran',author:'Syed Qutb (Urdu)',lang:'ur'},
+ {id:'ur-tafsir-as-saadi-urdu',name:'Tafseer As-Saadi',author:'Abdur Rahman As-Saadi (Urdu)',lang:'ur'},
+ {id:'en-tafisr-ibn-kathir',name:'Tafsir Ibn Kathir (English)',author:'Hafiz Ibn Kathir (English)',lang:'en'}
+];
+let tafseerEdition=store.get('tafseerEdition','ur-tafseer-ibn-e-kaseer');
+function stripHtml(html){
+ const d=document.createElement('div');d.innerHTML=String(html||'');
+ return (d.textContent||'').replace(/\s+/g,' ').trim();
+}
+function renderTafseerBooks(){
+ $('tafseerBooks').innerHTML=TAFSEER_BOOKS.map(b=>'<button class="chip'+(b.id===tafseerEdition?' on':'')+'" onclick="setTafseerBook(\''+b.id+'\')">'+esc(b.name)+'</button>').join('')
+ +'<p class="muted">'+esc((TAFSEER_BOOKS.find(b=>b.id===tafseerEdition)||{}).author||'')+'</p>';
+}
+function setTafseerBook(id){tafseerEdition=id;store.set('tafseerEdition',id);renderTafseerBooks()}
+function renderTafseerSurahs(list){
+ const el=$('tafseerSurahList');if(!el)return;
+ el.className='';
+ el.innerHTML=(list||surahs).map(s=>'<button class="listitem" onclick="openTafseerSurah('+s.number+')"><span class="num">'+s.number+'</span><span><b>'+esc(s.englishName)+'</b><small>'+s.numberOfAyahs+' Ayat ki tafseer</small></span><span class="arname">'+esc(s.name.replace('سورة ',''))+'</span></button>').join('')||'<p class="muted">Koi surah nahi mili.</p>';
+}
+function filterTafseerSurahs(){
+ const q=$('tafseerSurahSearch').value.trim().toLowerCase();
+ renderTafseerSurahs(surahs.filter(s=>String(s.number)===q||s.englishName.toLowerCase().includes(q)));
+}
+async function showAyahTafseer(ref){
+ const el=$('taf-'+ref.replace(':','-'));if(!el)return;
+ if(el.innerHTML){el.innerHTML='';return}
+ const parts=ref.split(':');const book=TAFSEER_BOOKS.find(b=>b.id===tafseerEdition);
+ el.innerHTML='<div class="card"><p class="muted">📗 '+esc(book.name)+' load ho rahi hai…</p></div>';
+ try{
+  const r=await fetch(TAFSEER_BASE+tafseerEdition+'/'+parts[0]+'/'+parts[1]+'.json');
+  if(!r.ok)throw new Error('404');
+  const j=await r.json();const text=stripHtml(j.text);
+  el.innerHTML='<div class="card"><h2>📗 '+esc(book.name)+' — '+esc(ref)+'</h2><div class="'+(book.lang==='ur'?'urdu':'english')+'" style="'+(book.lang==='en'?'display:block':'')+'">'+esc(text||'Is ayat ki tafseer is kitab mein alag se nahi di gayi.')+'</div><p class="muted">Kitab badalne ke liye Tafseer section mein jao.</p></div>';
+ }catch(e){
+  el.innerHTML='<div class="card"><p class="muted">Is ayat ki tafseer is kitab mein alag se mojood nahi, ya internet band hai aur ye hissa save nahi hua. Tafseer section se poori surah kholo.</p></div>';
+ }
+}
+async function openTafseerSurah(n){
+ const r=$('tafseerReader');$('tafseerListWrap').style.display='none';r.style.display='block';
+ loading(r,'Tafseer load ho rahi hai…');window.scrollTo({top:0});
+ const book=TAFSEER_BOOKS.find(b=>b.id===tafseerEdition);
+ try{
+  const [qr,tr]=await Promise.all([
+   fetch('https://api.alquran.cloud/v1/surah/'+n+'/editions/quran-uthmani,ur.jalandhry').then(x=>x.json()),
+   fetch(TAFSEER_BASE+tafseerEdition+'/'+n+'.json').then(x=>{if(!x.ok)throw new Error('tafseer');return x.json()})
+  ]);
+  const d=qr.data;const tmap={};(tr.ayahs||[]).forEach(a=>tmap[a.ayah]=stripHtml(a.text));
+  let h='<div class="row" style="margin:10px 0"><button class="btn ghost small" onclick="closeTafseerReader()">← Wapas</button></div>';
+  h+='<h2>📗 '+esc(book.name)+'</h2><p class="muted">'+esc(book.author)+' &bull; Surah '+esc(d[0].englishName)+' ('+n+')</p>';
+  let lastText='';
+  d[0].ayahs.forEach((a,i)=>{
+   const t=tmap[a.numberInSurah]||'';
+   h+='<div class="ayah"><div class="ayahhead"><span>'+n+':'+a.numberInSurah+'</span></div>'
+    +'<div class="arabic">'+esc(a.text)+'</div><div class="urdu">'+esc(d[1].ayahs[i].text)+'</div>';
+   if(t&&t!==lastText){
+    h+='<div class="card"><h2>📗 Tafseer</h2><div class="'+(book.lang==='ur'?'urdu':'english')+'" style="'+(book.lang==='en'?'display:block':'')+'">'+esc(t)+'</div></div>';
+    lastText=t;
+   }else if(t){
+    h+='<p class="muted">Tafseer upar wali ayat ke saath hi bayan ki gayi hai.</p>';
+   }else{
+    h+='<p class="muted">Is ayat ki tafseer is kitab mein alag se nahi di gayi.</p>';
+   }
+   h+='</div>';
+  });
+  r.innerHTML=h;
+ }catch(e){fail(r)}
+}
+function closeTafseerReader(){$('tafseerReader').style.display='none';$('tafseerListWrap').style.display='block'}
 /* ---------- INIT ---------- */
-renderLastRead();loadSurahs();renderHadithBooks();renderBooks();renderDhikr();renderDuas();renderLists();renderAlarms();renderOfflineHome();
+renderLastRead();loadSurahs();renderHadithBooks();renderBooks();renderDhikr();renderDuas();renderLists();renderTafseerBooks();renderAlarms();renderOfflineHome();
 loadDailyAyah();loadDailyHadith();loadPrayer(false);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-setTimeout(()=>{const sv=store.get('offlineDownloaded',null);if(navigator.onLine&&(!sv||sv.failed>0))downloadAllOffline();},1500);
+setTimeout(()=>{const sv=store.get('offlineDownloaded',null);if(navigator.onLine&&(!sv||sv.failed>0||sv.v!==3))downloadAllOffline();},1500);
 </script>
 </body>
 </html>
