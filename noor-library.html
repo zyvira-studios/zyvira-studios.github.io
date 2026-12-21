@@ -6,6 +6,11 @@
 <title>Noor Library — Quran o Hadith | Zyvira Studios</title>
 <meta name="description" content="Complete Quran with Urdu and English translation, Ahadith with translation, Islamic books, namaz times and tasbeeh. By Zyvira Studios.">
 <meta name="theme-color" content="#1e1b4b">
+<link rel="manifest" href="noor-manifest.webmanifest">
+<link rel="apple-touch-icon" href="noor-icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Noor Library">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c3aed'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white'%3E%D9%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Nastaliq+Urdu:wght@400;600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
@@ -67,6 +72,19 @@ nav button.active{color:#f9a8d4;font-weight:700}
 .bookbody{font-size:15px;line-height:1.85;color:#ede9fe}
 .bookbody h3{color:#f9a8d4;margin:18px 0 6px}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 18px 4px;line-height:1.7}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{color:#f9a8d4}tr.today td{background:rgba(236,72,153,.16);font-weight:700}
+.progress{height:14px;background:#17123d;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.switchrow{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line)}
+.switchrow input{width:auto;transform:scale(1.5);accent-color:#ec4899;margin:0}
+.halal{border-left:5px solid #22c55e}.haram{border-left:5px solid #ef4444}
+ul.tight{line-height:1.9;padding-left:20px;margin:6px 0}
+.namesgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.namecard{background:#17123d;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.namecard .arabic{font-size:26px;text-align:center}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.prayers{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
@@ -85,7 +103,12 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 18px 4px;
 <button class="tile" onclick="showView('hadith')"><span class="ic">🕌</span><b>Ahadith</b><span>Bukhari, Muslim aur tamam bari kitabein</span></button>
 <button class="tile" onclick="showView('books')"><span class="ic">📚</span><b>Islamic Books</b><span>Seerat, duayein, namaz, kalimas</span></button>
 <button class="tile" onclick="showView('more')"><span class="ic">🤲</span><b>Namaz o Tasbeeh</b><span>Auqaat, tasbeeh, zakat calculator</span></button>
+<button class="tile" onclick="showView('duas')"><span class="ic">🤲</span><b>Masnoon Duayein</b><span>Khana, sona, safar, ghar, masjid ki duayein</span></button>
+<button class="tile" onclick="showView('lists')"><span class="ic">✅</span><b>Halal / Haram</b><span>Khana, kamai aur aamaal ki mukammal lists</span></button>
+<button class="tile" onclick="showView('lists')"><span class="ic">📋</span><b>Tamam Lists</b><span>99 Naam, islami maheenay, aham din</span></button>
+<button class="tile" onclick="showView('more');setTimeout(()=>document.getElementById('offlineCard').scrollIntoView({behavior:'smooth'}),80)"><span class="ic">⬇️</span><b>Offline Download</b><span>Ek dafa sab download — phir baghair internet</span></button>
 </div>
+<div class="card" id="offlineHomeCard"></div>
 <div class="card" id="lastReadCard" style="display:none"></div>
 <div class="card"><h2>🌙 Aaj ki Ayat</h2><div id="dailyAyah" class="loading"><div class="spinner"></div>Load ho raha hai…</div></div>
 <div class="card"><h2>✨ Aaj ki Hadith</h2><div id="dailyHadith" class="loading"><div class="spinner"></div>Load ho raha hai…</div></div>
@@ -123,12 +146,49 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 18px 4px;
 <div id="bookReader" style="display:none"></div>
 </section>
 
+<section class="view" id="view-duas">
+<h2>Masnoon Duayein</h2>
+<p class="muted">Roz-marra ki duayein — Arabic, Roman parhai aur Urdu matlab ke saath. Ye app mein save hain, offline bhi chalti hain.</p>
+<input id="duaSearch" placeholder="Dua talash karo… masalan khana, sona, safar" oninput="filterDuas()">
+<div id="duasList"></div>
+</section>
+
+<section class="view" id="view-lists">
+<h2>Halal / Haram aur Tamam Lists</h2>
+<p class="muted">Bunyadi aur wazeh masail ki lists. Ikhtilafi masail (jahan ulama ka ikhtilaf hai) mein apne mazhab ke mustanad alim se zaroor poochho.</p>
+<div id="listsWrap"></div>
+<div class="card"><h2>✨ Allah ke 99 Naam (Asma-ul-Husna)</h2>
+<p class="muted">Arabic naam, parhai aur matlab</p>
+<button class="btn small" onclick="load99Names()">99 Naam Dekho</button>
+<div id="names99" style="margin-top:12px"></div></div>
+</section>
+
 <section class="view" id="view-more">
 <h2>Namaz, Tasbeeh aur Zakat</h2>
 <div class="card"><h2>🕋 Namaz ke Auqaat</h2>
 <div class="row"><input id="cityInput" placeholder="Sheher — masalan Lahore" style="flex:2"><button class="btn" onclick="loadPrayer(true)">Auqaat Dekho</button></div>
 <p class="muted">Calculation: University of Islamic Sciences, Karachi (Pakistan) &bull; Asr: Hanafi</p>
 <div id="prayerTimes" class="muted">Load ho raha hai…</div></div>
+<div class="card"><h2>⏰ Namaz Alarm</h2>
+<p class="muted">Jis namaz ka alarm chahiye usay ON karo aur notification ki ijazat do. Alarm tab bajega jab app khuli ho ya background mein chal rahi ho — phone par app ko home screen par add karke rakho.</p>
+<div id="alarmRows"></div>
+<div class="row" style="margin-top:10px"><button class="btn small" onclick="enableAlarmNotifications()">🔔 Notification Ijazat Do</button><button class="btn ghost small" onclick="testAlarm()">Alarm Test Karo</button></div>
+<p class="muted" id="alarmStatus"></p></div>
+<div class="card"><h2>🗓️ Namaz Time Table — Poora Maheena</h2>
+<div class="row"><button class="btn small" onclick="loadMonthTable(0)">Is Maheenay Ka Table</button><button class="btn ghost small" onclick="loadMonthTable(1)">Aglay Maheenay Ka</button></div>
+<div id="monthTable" style="margin-top:10px"></div></div>
+<div class="card"><h2>🌙 Roza Time Table — Ramzan</h2>
+<p class="muted">Sehri ka aakhri waqt (Imsak/Fajr) aur Iftar (Maghrib) — poora Ramzan, tumhare sheher ke hisaab se</p>
+<button class="btn small" onclick="loadRamzanTable()">Ramzan Ka Table Dekho</button>
+<div id="ramzanTable" style="margin-top:10px"></div></div>
+<div class="card" id="offlineCard"><h2>⬇️ Offline — Sab Kuch Ek Dafa Download Karo</h2>
+<p class="muted">Ek dafa ye button dabao to <b>poora Quran (Arabic + Urdu + English), tamam hadith kitabein, namaz/roza tables</b> phone mein save ho jayenge. Phir internet band ho tab bhi sab khulega. Duayein, Halal/Haram lists aur books pehle se app ke andar save hain.</p>
+<p class="muted">Note: Tilawat ki audio bohat bari hai, wo internet par chalegi — jo surah suno ge wo bhi cache mein save hoti jayegi. Download mein kuch minute aur achi khasi jagah (data) lagega, Wi-Fi par karna behtar hai.</p>
+<button class="btn" id="downloadAllBtn" onclick="downloadAllOffline()">⬇️ Sab Kuch Download Karo</button>
+<div class="progress" id="dlProgressWrap" style="display:none"><div id="dlProgress"></div></div>
+<p class="muted" id="dlStatus"></p>
+<div class="row"><button class="btn ghost small" onclick="installApp()">📱 App Phone Par Install Karo</button><button class="btn ghost small" onclick="checkOfflineStatus()">Offline Status Check Karo</button></div>
+<p class="muted" id="installHelp"></p></div>
 <div class="card tasbeeh"><h2>📿 Tasbeeh Counter</h2>
 <div id="dhikrChips"></div>
 <div class="arabic" id="dhikrArabic" style="text-align:center"></div>
@@ -153,7 +213,9 @@ Noor Library by Zyvira Studios — sadqa-e-jariya ke liye doston ke saath share 
 <button data-nav="quran" onclick="showView('quran')"><span class="ic">📖</span>Quran</button>
 <button data-nav="hadith" onclick="showView('hadith')"><span class="ic">🕌</span>Hadith</button>
 <button data-nav="books" onclick="showView('books')"><span class="ic">📚</span>Books</button>
-<button data-nav="more" onclick="showView('more')"><span class="ic">🤲</span>Namaz</button>
+<button data-nav="duas" onclick="showView('duas')"><span class="ic">🤲</span>Duayein</button>
+<button data-nav="lists" onclick="showView('lists')"><span class="ic">📋</span>Lists</button>
+<button data-nav="more" onclick="showView('more')"><span class="ic">🕋</span>Namaz</button>
 </nav>
 <audio id="player"></audio>
 <script>
@@ -403,7 +465,7 @@ async function loadPrayer(manual){
  store.set('city',city);$('cityInput').value=city;
  try{
   const r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country=Pakistan&method=1&school=1');
-  const j=await r.json();const t=j.data.timings;
+  const j=await r.json();const t=j.data.timings;window._todayTimings=t;store.set('todayTimings',{date:new Date().toDateString(),timings:t,city});
   const names=[['Fajr','فجر'],['Sunrise','طلوع آفتاب'],['Dhuhr','ظہر'],['Asr','عصر'],['Maghrib','مغرب'],['Isha','عشاء']];
   const html='<p class="muted">'+esc(city)+' &bull; '+esc(j.data.date.hijri.day)+' '+esc(j.data.date.hijri.month.en)+' '+esc(j.data.date.hijri.year)+' Hijri</p><div class="prayers">'
    +names.map(n=>'<div class="prayer"><span>'+n[0]+' '+n[1]+'</span><b>'+esc(t[n[0]])+'</b></div>').join('')+'</div>';
@@ -429,8 +491,215 @@ function calcZakat(){
  const z=v*0.025;
  $('zakatResult').innerHTML='Aap ki zakat: <b>Rs '+z.toLocaleString('en-PK',{maximumFractionDigits:0})+'</b> <span class="muted">(2.5% — nisab aur saal ki shart ke saath)</span>';
 }
+/* ---------- DUAS ---------- */
+const DUAS=[
+{cat:'Khana Peena',title:'Khana shuru karne ki dua',ar:'بِسْمِ اللَّهِ وَعَلَى بَرَكَةِ اللَّهِ',roman:'Bismillahi wa ala barakatillah',ur:'Allah ke naam se aur Allah ki barkat par (shuru karta hon).'},
+{cat:'Khana Peena',title:'Khana khane ke baad ki dua',ar:'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ',roman:'Alhamdu lillahil-lazi at-amana wa saqana wa ja-alana muslimeen',ur:'Tamam tareef Allah ke liye jis ne humein khilaya, pilaya aur musalman banaya.'},
+{cat:'Khana Peena',title:'Bismillah bhool jao to',ar:'بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ',roman:'Bismillahi awwalahu wa aakhirahu',ur:'Allah ke naam se, is ke shuru mein bhi aur aakhir mein bhi.'},
+{cat:'Sona Jagna',title:'Sone ki dua',ar:'اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا',roman:'Allahumma bismika amootu wa ahya',ur:'Aye Allah! Tere naam ke saath marta hon aur jeeta hon.'},
+{cat:'Sona Jagna',title:'Neend se jaghne ki dua',ar:'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',roman:'Alhamdu lillahil-lazi ahyana ba-da ma amatana wa ilaihin-nushoor',ur:'Tamam tareef Allah ke liye jis ne humein maut (neend) ke baad zindagi di aur usi ki taraf uthna hai.'},
+{cat:'Ghar',title:'Ghar mein dakhil hone ki dua',ar:'بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا',roman:'Bismillahi walajna wa bismillahi kharajna wa alallahi rabbina tawakkalna',ur:'Allah ke naam se hum dakhil hue, Allah ke naam se nikle, aur apne Rab Allah par bharosa kiya.'},
+{cat:'Ghar',title:'Ghar se nikalne ki dua',ar:'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',roman:'Bismillahi tawakkaltu alallah, la hawla wa la quwwata illa billah',ur:'Allah ke naam se, maine Allah par bharosa kiya; gunah se bachne aur neki ki taqat sirf Allah se hai.'},
+{cat:'Masjid',title:'Masjid mein dakhil hone ki dua',ar:'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',roman:'Allahummaf-tah li abwaba rahmatik',ur:'Aye Allah! Mere liye apni rehmat ke darwaze khol de.'},
+{cat:'Masjid',title:'Masjid se nikalne ki dua',ar:'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',roman:'Allahumma inni as-aluka min fadlik',ur:'Aye Allah! Main Tujh se Tere fazl ka sawal karta hon.'},
+{cat:'Safar',title:'Safar ki dua',ar:'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ',roman:'Subhanal-lazi sakhkhara lana haza wa ma kunna lahu muqrineen, wa inna ila rabbina lamunqaliboon',ur:'Paak hai Wo jis ne is sawari ko hamare qaboo mein diya, warna hum isay qaboo na kar sakte, aur beshak hum apne Rab ki taraf lotne wale hain. (43:13-14)'},
+{cat:'Roz-marra',title:'Cheenk aaye to',ar:'الْحَمْدُ لِلَّهِ',roman:'Alhamdulillah — sunne wala kahe: Yarhamukallah — jawab: Yahdeekumullah wa yuslihu balakum',ur:'Tamam tareef Allah ke liye. Sunne wala: Allah tum par reham kare. Jawab: Allah tumhein hidayat de aur tumhara haal durust kare.'},
+{cat:'Roz-marra',title:'Bait-ul-khala jane ki dua',ar:'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',roman:'Allahumma inni a-uzu bika minal-khubusi wal-khaba-is',ur:'Aye Allah! Main khabees jinnon (nar o mada) se Teri panah mangta hon.'},
+{cat:'Roz-marra',title:'Bait-ul-khala se nikalne ki dua',ar:'غُفْرَانَكَ',roman:'Ghufraanak',ur:'Aye Allah! Teri maghfirat chahta hon.'},
+{cat:'Roz-marra',title:'Wuzu ke baad ki dua',ar:'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',roman:'Ash-hadu alla ilaha illallahu wahdahu la shareeka lahu wa ash-hadu anna Muhammadan abduhu wa rasooluh',ur:'Main gawahi deta hon ke Allah ke siwa koi mabood nahi, wo akela hai, uska koi shareek nahi, aur Muhammad ﷺ uske banday aur Rasool hain.'},
+{cat:'Mushkil Waqt',title:'Pareshani aur gham ki dua',ar:'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',roman:'La ilaha illa anta subhanaka inni kuntu minaz-zalimeen',ur:'Tere siwa koi mabood nahi, Tu paak hai, beshak main hi zalimon mein se hon. (Hazrat Yunus ki dua, 21:87)'},
+{cat:'Mushkil Waqt',title:'Bimari mein dua',ar:'اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ اشْفِ أَنْتَ الشَّافِي لَا شِفَاءَ إِلَّا شِفَاؤُكَ',roman:'Allahumma Rabban-naasi azhibil-ba-sa, ishfi antash-shafi, la shifa-a illa shifa-uk',ur:'Aye Allah! Logon ke Rab, takleef door kar de, shifa de, Tu hi shifa dene wala hai, Teri shifa ke siwa koi shifa nahi.'},
+{cat:'Mushkil Waqt',title:'Qarz aur tangi ki dua',ar:'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',roman:'Allahummak-fini bihalaalika an haraamik, wa aghnini bifadlika amman siwaak',ur:'Aye Allah! Apne halal se mujhe haram se bacha kar kafi ho ja, aur apne fazl se mujhe apne siwa sab se be-niyaz kar de.'},
+{cat:'Walidain',title:'Walidain ke liye dua',ar:'رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',roman:'Rabbir-hamhuma kama rabbayani sagheera',ur:'Aye mere Rab! Mere walidain par reham farma jaisa unhon ne bachpan mein meri parwarish ki. (17:24)'},
+{cat:'Ilm',title:'Ilm mein izafay ki dua',ar:'رَبِّ زِدْنِي عِلْمًا',roman:'Rabbi zidni ilma',ur:'Aye mere Rab! Mere ilm mein izafa farma. (20:114)'},
+{cat:'Roza',title:'Iftar ki dua',ar:'اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ',roman:'Allahumma laka sumtu wa ala rizqika aftartu',ur:'Aye Allah! Tere liye maine roza rakha aur Tere rizq se iftar kiya.'},
+{cat:'Aam Duayein',title:'Duniya o aakhirat ki bhalai',ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',roman:'Rabbana aatina fid-dunya hasanatan wa fil-aakhirati hasanatan wa qina azaaban-naar',ur:'Aye hamare Rab! Humein duniya mein bhalai de, aakhirat mein bhalai de, aur aag ke azaab se bacha. (2:201)'},
+{cat:'Aam Duayein',title:'Aaina dekhne ki dua',ar:'اللَّهُمَّ أَنْتَ حَسَّنْتَ خَلْقِي فَحَسِّنْ خُلُقِي',roman:'Allahumma anta hassanta khalqi fahassin khuluqi',ur:'Aye Allah! Tune meri surat achi banai, mere akhlaq bhi ache bana de.'}
+];
+function renderDuas(list){
+ $('duasList').innerHTML=(list||DUAS).map(d=>'<div class="card"><p class="muted">'+esc(d.cat)+'</p><h2>'+esc(d.title)+'</h2><div class="arabic">'+esc(d.ar)+'</div><p><b>'+esc(d.roman)+'</b></p><div class="urdu" style="font-size:15px">'+esc(d.ur)+'</div></div>').join('')||'<p class="muted">Koi dua nahi mili.</p>';
+}
+function filterDuas(){
+ const q=$('duaSearch').value.trim().toLowerCase();
+ renderDuas(DUAS.filter(d=>(d.cat+' '+d.title+' '+d.roman).toLowerCase().includes(q)));
+}
+/* ---------- LISTS: HALAL/HARAM ETC ---------- */
+const LISTS=[
+{cls:'halal',title:'✅ Halal Khana — Kya Kha Sakte Hain',items:['Gaye, bhains, bakra, bhed, oont — Allah ka naam le kar zibah kiye hue','Murgi, batakh aur halal parinday (kabootar, teetar waghera)','Machli aur samandari khana (tafseel mein mazhab ka ikhtilaf hai, alim se poochho)','Sabzi, phal, anaaj, daalein, doodh, anday','Halal tareeqay se tayyar khana jis mein haram cheez shamil na ho']},
+{cls:'haram',title:'⛔ Haram Khana — Kya Nahi Kha Sakte',items:['Suar (pork) aur us se bani har cheez','Sharab aur har nasha-awar cheez','Murdaar (baghair zibah mara hua janwar)','Behta hua khoon','Allah ke siwa kisi aur ke naam par zibah kiya gaya janwar','Shikari darinday aur panjay wale parinday (sher, kutta, billi, baaz waghera)','Gadha, khacchar aur gandagi khane wale janwar (tafseel alim se poochho)']},
+{cls:'halal',title:'✅ Halal Kamai',items:['Halal tijarat aur karobar','Mehnat mazdoori aur nokri (halal kaam ki)','Kheti baari aur halal paidawar','Halal khidmat ke badle ujrat','Jaiz munafa — dhoka aur jhoot ke baghair']},
+{cls:'haram',title:'⛔ Haram Kamai',items:['Sood (riba) — lena, dena, likhna, gawahi','Jua aur satta (gambling)','Rishwat lena aur dena','Chori, dakaiti, dhoka, fraud','Naap-tol mein kami karna','Sharab, drugs aur haram cheezon ki tijarat','Yateem ka maal khana','Jhooti qasam kha kar maal bechna']},
+{cls:'haram',title:'⛔ Haram Aamaal (Bare Gunah)',items:['Shirk — Allah ke saath kisi ko shareek karna','Namaz jaan boojh kar chhodna','Walidain ki nafarmani','Qatal-e-nahaq aur zulm','Zina aur behayai','Jhoot, gheebat, chughli, buhtan','Takabbur aur hasad','Ramzan ka roza baghair uzr chhodna','Zakat na dena jab farz ho','Amanat mein khayanat aur waada khilafi']},
+{cls:'halal',title:'✅ Pasandeeda Aamaal (Sunnat o Mustahab)',items:['Paanch waqt namaz jamaat ke saath (mardon ke liye)','Quran ki rozana tilawat','Subah-shaam ke azkaar','Sadaqah aur khairat','Walidain aur rishtedaron se husn-e-sulook','Salam mein pehal, muskurahat, narmi','Ilm seekhna aur sikhana','Tahajjud, Ishraq, Chasht ki namazein']},
+{cls:'',title:'🗓️ Islami Maheenay (12)',items:['1. Muharram','2. Safar','3. Rabi-ul-Awwal','4. Rabi-us-Sani','5. Jamadi-ul-Awwal','6. Jamadi-us-Sani','7. Rajab','8. Shaban','9. Ramzan — rozon ka maheena','10. Shawwal — Eid-ul-Fitr','11. Zil-Qaada','12. Zil-Hajj — Hajj aur Eid-ul-Adha']},
+{cls:'',title:'🌙 Saal ke Aham Din',items:['1 Muharram — Islami saal ka aaghaz','10 Muharram — Youm-e-Ashura (roza mustahab)','27 Rajab — Shab-e-Miraj (mashhoor qaul)','15 Shaban — Shab-e-Barat','Ramzan ki aakhri taaq raatein — Shab-e-Qadr talash karo','1 Shawwal — Eid-ul-Fitr','9 Zil-Hajj — Youm-e-Arafah','10 Zil-Hajj — Eid-ul-Adha aur qurbani','Har Jummah — haftay ka behtareen din']},
+{cls:'',title:'🕌 Paanch Bunyadi Arkaan-e-Islam',items:['1. Kalima — Allah ek hai, Muhammad ﷺ uske Rasool hain','2. Namaz — roz paanch waqt','3. Roza — Ramzan ke rozay','4. Zakat — maal ka 2.5% (nisab par saal guzre to)','5. Hajj — istitaat ho to zindagi mein ek dafa']},
+{cls:'',title:'🤲 Iman ke Arkaan (6)',items:['Allah par iman','Farishton par iman','Allah ki kitabon par iman','Rasoolon par iman','Aakhirat ke din par iman','Taqdeer par iman — achi buri Allah ki taraf se hai']}
+];
+function renderLists(){
+ $('listsWrap').innerHTML=LISTS.map(l=>'<div class="card '+l.cls+'"><h2>'+esc(l.title)+'</h2><ul class="tight">'+l.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul></div>').join('');
+}
+async function load99Names(){
+ const el=$('names99');loading(el,'99 Naam load ho rahe hain…');
+ try{
+  const r=await fetch('https://api.aladhan.com/v1/asmaAlHusna');const j=await r.json();
+  el.innerHTML='<div class="namesgrid">'+j.data.map(n=>'<div class="namecard"><div class="muted">'+n.number+'</div><div class="arabic">'+esc(n.name)+'</div><b>'+esc(n.transliteration)+'</b><p class="muted">'+esc(n.en&&n.en.meaning?n.en.meaning:'')+'</p></div>').join('')+'</div>';
+ }catch(e){el.innerHTML='<p class="muted">Load nahi ho saka — internet check karo, ya pehle Offline Download kar lo.</p>'}
+}
+/* ---------- NAMAZ ALARM ---------- */
+const PRAYERS=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+let alarmSettings=store.get('alarms',{Fajr:true,Dhuhr:false,Asr:false,Maghrib:true,Isha:false});
+function renderAlarms(){
+ $('alarmRows').innerHTML=PRAYERS.map(p=>'<div class="switchrow"><span>🔔 '+p+' Alarm</span><input type="checkbox" '+(alarmSettings[p]?'checked':'')+' onchange="setAlarm(\''+p+'\',this.checked)"></div>').join('');
+ $('alarmStatus').textContent=('Notification'in window)?('Notification ijazat: '+Notification.permission):'Is browser mein notification nahi chalti.';
+}
+function setAlarm(p,on){alarmSettings[p]=on;store.set('alarms',alarmSettings);if(on)enableAlarmNotifications()}
+async function enableAlarmNotifications(){
+ if(!('Notification'in window)){alert('Is browser mein notification support nahi.');return}
+ const perm=await Notification.requestPermission();renderAlarms();
+ if(perm==='granted')alert('🔔 Ijazat mil gayi. Namaz ke waqt alarm bajega jab app khuli/background mein hogi.');
+}
+function alarmTone(){
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  [0,0.5,1,1.5].forEach(t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(0.25,ctx.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+0.45);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.5)});
+ }catch(e){}
+ if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
+}
+function fireAlarm(prayer){
+ alarmTone();
+ const title='🕌 '+prayer+' ka waqt ho gaya';
+ if('Notification'in window&&Notification.permission==='granted'){
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+   navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body:'Noor Library — namaz ke liye tayyar ho jao 🤲',icon:'noor-icon-192.png'}));
+  }else new Notification(title,{body:'Namaz ke liye tayyar ho jao 🤲'});
+ }
+ alert(title+'\nNamaz ke liye tayyar ho jao 🤲');
+}
+function testAlarm(){fireAlarm('Test')}
+let lastAlarmKey='';
+setInterval(()=>{
+ const saved=store.get('todayTimings',null);
+ const t=window._todayTimings||(saved&&saved.date===new Date().toDateString()?saved.timings:null);
+ if(!t)return;
+ const now=new Date();const hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ PRAYERS.forEach(p=>{
+  if(alarmSettings[p]&&t[p]&&t[p].slice(0,5)===hhmm){
+   const key=p+hhmm+now.toDateString();
+   if(lastAlarmKey!==key){lastAlarmKey=key;fireAlarm(p)}
+  }
+ });
+},20000);
+/* ---------- TIME TABLES ---------- */
+function tableHTML(rows,cols){
+ return '<div class="tablewrap"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+async function loadMonthTable(offset){
+ const el=$('monthTable');loading(el,'Time table load ho raha hai…');
+ const city=store.get('city','Lahore');const d=new Date();d.setMonth(d.getMonth()+offset);
+ try{
+  const r=await fetch('https://api.aladhan.com/v1/calendarByCity/'+d.getFullYear()+'/'+(d.getMonth()+1)+'?city='+encodeURIComponent(city)+'&country=Pakistan&method=1&school=1');
+  const j=await r.json();const today=new Date().getDate();
+  const rows=j.data.map(day=>{
+   const t=day.timings,g=day.date.gregorian,h=day.date.hijri;
+   const isToday=offset===0&&parseInt(g.day)===today;
+   return '<tr class="'+(isToday?'today':'')+'"><td>'+esc(g.day)+' '+esc(g.month.en.slice(0,3))+'<br><small>'+esc(h.day)+' '+esc(h.month.en)+'</small></td><td>'+esc(t.Fajr.slice(0,5))+'</td><td>'+esc(t.Sunrise.slice(0,5))+'</td><td>'+esc(t.Dhuhr.slice(0,5))+'</td><td>'+esc(t.Asr.slice(0,5))+'</td><td>'+esc(t.Maghrib.slice(0,5))+'</td><td>'+esc(t.Isha.slice(0,5))+'</td></tr>';
+  }).join('');
+  el.innerHTML='<p class="muted">'+esc(city)+' — '+d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+'</p>'+tableHTML(rows,['Tareekh','Fajr','Tulu','Zuhr','Asr','Maghrib','Isha']);
+ }catch(e){el.innerHTML='<p class="muted">Table load nahi ho saka — internet check karo ya pehle Offline Download kar lo.</p>'}
+}
+async function loadRamzanTable(){
+ const el=$('ramzanTable');loading(el,'Ramzan table load ho raha hai…');
+ const city=store.get('city','Lahore');
+ try{
+  const now=new Date();
+  const hijriYear=parseInt(new Intl.DateTimeFormat('en-u-ca-islamic',{year:'numeric'}).format(now));
+  const hijriMonth=parseInt(new Intl.DateTimeFormat('en-u-ca-islamic',{month:'numeric'}).format(now));
+  const year=hijriMonth>9?hijriYear+1:hijriYear;
+  const r=await fetch('https://api.aladhan.com/v1/hijriCalendarByCity/'+year+'/9?city='+encodeURIComponent(city)+'&country=Pakistan&method=1&school=1');
+  const j=await r.json();
+  const rows=j.data.map(day=>{
+   const t=day.timings,g=day.date.gregorian,h=day.date.hijri;
+   return '<tr><td>'+esc(h.day)+' Ramzan</td><td>'+esc(g.day)+' '+esc(g.month.en.slice(0,3))+' '+esc(g.year)+'</td><td>'+esc((t.Imsak||t.Fajr).slice(0,5))+'</td><td>'+esc(t.Fajr.slice(0,5))+'</td><td>'+esc(t.Maghrib.slice(0,5))+'</td><td>'+esc(t.Isha.slice(0,5))+'</td></tr>';
+  }).join('');
+  el.innerHTML='<p class="muted">'+esc(city)+' — Ramzan '+year+' Hijri (chaand ki rooyat se ek din ka farq ho sakta hai)</p>'+tableHTML(rows,['Roza','Tareekh','Sehri Khatam','Fajr','Iftar','Isha/Taraweeh']);
+ }catch(e){el.innerHTML='<p class="muted">Ramzan table load nahi ho saka — internet check karo ya pehle Offline Download kar lo.</p>'}
+}
+/* ---------- OFFLINE ---------- */
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+async function installApp(){
+ if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;return}
+ $('installHelp').innerHTML='Phone par install karne ke liye: <b>Android Chrome</b> mein upar ⋮ menu → <b>Add to Home Screen / Install App</b>. <b>iPhone Safari</b> mein Share → <b>Add to Home Screen</b>. Phir Noor Library ek asal app ki tarah khulegi.';
+}
+function offlineUrls(){
+ const urls=[];
+ urls.push('https://api.alquran.cloud/v1/surah');
+ for(let i=1;i<=114;i++)urls.push('https://api.alquran.cloud/v1/surah/'+i+'/editions/quran-uthmani,ur.jalandhry,en.sahih,ar.alafasy');
+ for(let i=1;i<=30;i++)urls.push('https://api.alquran.cloud/v1/juz/'+i+'/editions/quran-uthmani,ur.jalandhry,en.sahih,ar.alafasy');
+ HADITH_BOOKS.forEach(b=>{
+  urls.push(HBASE+'ara-'+b.id+'.min.json');
+  urls.push(HBASE+(b.urdu?'urd-':'eng-')+b.id+'.min.json');
+  if(b.urdu)urls.push(HBASE+'eng-'+b.id+'.min.json');
+ });
+ const city=encodeURIComponent(store.get('city','Lahore'));
+ const d=new Date();
+ urls.push('https://api.aladhan.com/v1/timingsByCity?city='+city+'&country=Pakistan&method=1&school=1');
+ urls.push('https://api.aladhan.com/v1/calendarByCity/'+d.getFullYear()+'/'+(d.getMonth()+1)+'?city='+city+'&country=Pakistan&method=1&school=1');
+ const d2=new Date();d2.setMonth(d2.getMonth()+1);
+ urls.push('https://api.aladhan.com/v1/calendarByCity/'+d2.getFullYear()+'/'+(d2.getMonth()+1)+'?city='+city+'&country=Pakistan&method=1&school=1');
+ try{
+  const hy=parseInt(new Intl.DateTimeFormat('en-u-ca-islamic',{year:'numeric'}).format(d));
+  const hm=parseInt(new Intl.DateTimeFormat('en-u-ca-islamic',{month:'numeric'}).format(d));
+  urls.push('https://api.aladhan.com/v1/hijriCalendarByCity/'+(hm>9?hy+1:hy)+'/9?city='+city+'&country=Pakistan&method=1&school=1');
+ }catch(e){}
+ urls.push('https://api.aladhan.com/v1/asmaAlHusna');
+ return urls;
+}
+let downloading=false;
+async function downloadAllOffline(){
+ if(downloading)return;
+ if(!('caches'in window)){alert('Is browser mein offline save support nahi. Chrome/Safari ka naya version istemal karo.');return}
+ downloading=true;
+ const btn=$('downloadAllBtn');btn.disabled=true;btn.textContent='Download ho raha hai… app band mat karo';
+ $('dlProgressWrap').style.display='block';
+ const urls=offlineUrls();let done=0,failed=0;
+ const cache=await caches.open('noor-data-v2');
+ for(const url of urls){
+  try{
+   const hit=await cache.match(url);
+   if(!hit){const res=await fetch(url);if(res.ok)await cache.put(url,res.clone());else failed++;}
+  }catch(e){failed++}
+  done++;
+  const pct=Math.round(done/urls.length*100);
+  $('dlProgress').style.width=pct+'%';
+  $('dlStatus').textContent='Download: '+done+' / '+urls.length+' ('+pct+'%)'+(failed?' — '+failed+' fail hue, baad mein dobara dabana':'');
+ }
+ store.set('offlineDownloaded',{at:new Date().toISOString(),total:urls.length,failed});
+ downloading=false;btn.disabled=false;btn.textContent='⬇️ Sab Kuch Download Karo';
+ $('dlStatus').innerHTML=failed===0?'✅ <b>Sab kuch download ho gaya!</b> Ab internet band karke test karo — Quran, Ahadith, tables sab khulenge.':'⚠️ Download mukammal hua lekin '+failed+' cheezein fail huin. Internet check karke dobara button dabao, jo reh gaya wo aa jayega.';
+ renderOfflineHome();
+}
+async function checkOfflineStatus(){
+ const el=$('dlStatus');
+ if(!('caches'in window)){el.textContent='Offline support is browser mein nahi.';return}
+ const cache=await caches.open('noor-data-v2');const keys=await cache.keys();
+ const saved=store.get('offlineDownloaded',null);
+ let usage='';
+ if(navigator.storage&&navigator.storage.estimate){const est=await navigator.storage.estimate();usage=' Phone mein istemal shuda jagah: taqreeban '+Math.round((est.usage||0)/1048576)+' MB.'}
+ el.innerHTML='Offline save shuda cheezein: <b>'+keys.length+'</b>'+(saved?' — aakhri mukammal download: '+new Date(saved.at).toLocaleString():' — abhi mukammal download nahi hua.')+usage+(navigator.onLine?'':' <b>Abhi internet band hai aur app chal rahi hai — offline kaam kar raha hai ✅</b>');
+}
+function renderOfflineHome(){
+ const saved=store.get('offlineDownloaded',null);
+ $('offlineHomeCard').innerHTML=saved&&saved.failed===0
+  ?'<h2>✅ Offline Tayyar Hai</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p>'
+  :'<h2>⬇️ Ek Dafa Sab Download Karo</h2><p class="muted">Poora Quran + tamam Ahadith + tables phone mein save kar lo, phir baghair internet sab chalega.</p><button class="btn small" onclick="showView(\'more\');setTimeout(()=>document.getElementById(\'offlineCard\').scrollIntoView({behavior:\'smooth\'}),80)">Offline Download Par Jao</button>';
+}
+if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){
+ navigator.serviceWorker.register('noor-sw.js').catch(()=>{});
+}
 /* ---------- INIT ---------- */
-renderLastRead();loadSurahs();renderHadithBooks();renderBooks();renderDhikr();
+renderLastRead();loadSurahs();renderHadithBooks();renderBooks();renderDhikr();renderDuas();renderLists();renderAlarms();renderOfflineHome();
 loadDailyAyah();loadDailyHadith();loadPrayer(false);
 </script>
 </body>
