@@ -182,9 +182,9 @@ ul.tight{line-height:1.9;padding-left:20px;margin:6px 0}
 <button class="btn small" onclick="loadRamzanTable()">Ramzan Ka Table Dekho</button>
 <div id="ramzanTable" style="margin-top:10px"></div></div>
 <div class="card" id="offlineCard"><h2>⬇️ Offline — Sab Kuch Ek Dafa Download Karo</h2>
-<p class="muted">Ek dafa ye button dabao to <b>poora Quran (Arabic + Urdu + English), tamam hadith kitabein, namaz/roza tables</b> phone mein save ho jayenge. Phir internet band ho tab bhi sab khulega. Duayein, Halal/Haram lists aur books pehle se app ke andar save hain.</p>
+<p class="muted"><b>Alag se download nahi karna.</b> App pehli dafa khulte hi <b>poora Quran (Arabic + Urdu + English), tamam hadith kitabein, namaz/roza tables</b> khud-ba-khud phone mein save kar leti hai. Phir internet band ho tab bhi sab khulega. Duayein, Halal/Haram lists aur books pehle se app ke andar save hain.</p>
 <p class="muted">Note: Tilawat ki audio bohat bari hai, wo internet par chalegi — jo surah suno ge wo bhi cache mein save hoti jayegi. Download mein kuch minute aur achi khasi jagah (data) lagega, Wi-Fi par karna behtar hai.</p>
-<button class="btn" id="downloadAllBtn" onclick="downloadAllOffline()">⬇️ Sab Kuch Download Karo</button>
+<button class="btn" id="downloadAllBtn" onclick="downloadAllOffline()">⬇️ Dobara Check Karo (agar kuch reh gaya ho)</button>
 <div class="progress" id="dlProgressWrap" style="display:none"><div id="dlProgress"></div></div>
 <p class="muted" id="dlStatus"></p>
 <div class="row"><button class="btn ghost small" onclick="installApp()">📱 App Phone Par Install Karo</button><button class="btn ghost small" onclick="checkOfflineStatus()">Offline Status Check Karo</button></div>
@@ -673,10 +673,10 @@ async function downloadAllOffline(){
   done++;
   const pct=Math.round(done/urls.length*100);
   $('dlProgress').style.width=pct+'%';
-  $('dlStatus').textContent='Download: '+done+' / '+urls.length+' ('+pct+'%)'+(failed?' — '+failed+' fail hue, baad mein dobara dabana':'');
+  const msg='Sab kuch save ho raha hai: '+done+' / '+urls.length+' ('+pct+'%) — app band mat karo';$('dlStatus').textContent=msg;const hs=$('homeDlStatus');if(hs)hs.textContent=msg;const hp=$('homeDlProgress');if(hp)hp.style.width=pct+'%';
  }
  store.set('offlineDownloaded',{at:new Date().toISOString(),total:urls.length,failed});
- downloading=false;btn.disabled=false;btn.textContent='⬇️ Sab Kuch Download Karo';
+ downloading=false;btn.disabled=false;btn.textContent='⬇️ Dobara Check Karo (agar kuch reh gaya ho)';
  $('dlStatus').innerHTML=failed===0?'✅ <b>Sab kuch download ho gaya!</b> Ab internet band karke test karo — Quran, Ahadith, tables sab khulenge.':'⚠️ Download mukammal hua lekin '+failed+' cheezein fail huin. Internet check karke dobara button dabao, jo reh gaya wo aa jayega.';
  renderOfflineHome();
 }
@@ -691,9 +691,11 @@ async function checkOfflineStatus(){
 }
 function renderOfflineHome(){
  const saved=store.get('offlineDownloaded',null);
- $('offlineHomeCard').innerHTML=saved&&saved.failed===0
-  ?'<h2>✅ Offline Tayyar Hai</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p>'
-  :'<h2>⬇️ Ek Dafa Sab Download Karo</h2><p class="muted">Poora Quran + tamam Ahadith + tables phone mein save kar lo, phir baghair internet sab chalega.</p><button class="btn small" onclick="showView(\'more\');setTimeout(()=>document.getElementById(\'offlineCard\').scrollIntoView({behavior:\'smooth\'}),80)">Offline Download Par Jao</button>';
+ if(saved&&saved.failed===0){
+  $('offlineHomeCard').innerHTML='<h2>✅ Sab Kuch Save Hai — Offline Tayyar</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p>';
+ }else{
+  $('offlineHomeCard').innerHTML='<h2>⬇️ Sab Kuch Khud Save Ho Raha Hai</h2><p class="muted">Alag se download nahi karna — app pehli dafa khulte hi poora Quran, tamam Ahadith aur tables khud save kar leti hai. Bas pehli dafa app thodi der khuli rakho.</p><div class="progress"><div id="homeDlProgress"></div></div><p class="muted" id="homeDlStatus">Save shuru honay wala hai…</p>';
+ }
 }
 if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){
  navigator.serviceWorker.register('noor-sw.js').catch(()=>{});
@@ -701,6 +703,8 @@ if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){
 /* ---------- INIT ---------- */
 renderLastRead();loadSurahs();renderHadithBooks();renderBooks();renderDhikr();renderDuas();renderLists();renderAlarms();renderOfflineHome();
 loadDailyAyah();loadDailyHadith();loadPrayer(false);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+setTimeout(()=>{const sv=store.get('offlineDownloaded',null);if(navigator.onLine&&(!sv||sv.failed>0))downloadAllOffline();},1500);
 </script>
 </body>
 </html>
