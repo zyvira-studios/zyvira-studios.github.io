@@ -694,7 +694,7 @@ function offlineUrls(){
   urls.push('https://api.aladhan.com/v1/hijriCalendarByCity/'+(hm>9?hy+1:hy)+'/9?city='+city+'&country=Pakistan&method=1&school=1');
  }catch(e){}
  urls.push('https://api.aladhan.com/v1/asmaAlHusna');
- ['ur-tafseer-ibn-e-kaseer','ur-tazkirul-quran'].forEach(ed=>{for(let i=1;i<=114;i++)urls.push(TAFSEER_BASE+ed+'/'+i+'.json')});
+ TAFSEER_BOOKS.forEach(b=>{for(let i=1;i<=114;i++)urls.push(TAFSEER_BASE+b.id+'/'+i+'.json')});
  return urls;
 }
 let downloading=false;
@@ -706,17 +706,22 @@ async function downloadAllOffline(){
  $('dlProgressWrap').style.display='block';
  const urls=offlineUrls();let done=0,failed=0;
  const cache=await caches.open('noor-data-v2');
- for(const url of urls){
-  try{
-   const hit=await cache.match(url);
-   if(!hit){const res=await fetch(url);if(res.ok)await cache.put(url,res.clone());else failed++;}
-  }catch(e){failed++}
-  done++;
-  const pct=Math.round(done/urls.length*100);
-  $('dlProgress').style.width=pct+'%';
-  const msg='Sab kuch save ho raha hai: '+done+' / '+urls.length+' ('+pct+'%) — app band mat karo';$('dlStatus').textContent=msg;const hs=$('homeDlStatus');if(hs)hs.textContent=msg;const hp=$('homeDlProgress');if(hp)hp.style.width=pct+'%';
+ let idx=0;
+ async function worker(){
+  while(idx<urls.length){
+   const url=urls[idx++];
+   try{
+    const hit=await cache.match(url);
+    if(!hit){const res=await fetch(url);if(res.ok)await cache.put(url,res.clone());else failed++;}
+   }catch(e){failed++}
+   done++;
+   const pct=Math.round(done/urls.length*100);
+   $('dlProgress').style.width=pct+'%';
+   const msg='Sab kuch save ho raha hai: '+done+' / '+urls.length+' ('+pct+'%) — app band mat karo';$('dlStatus').textContent=msg;const hs=$('homeDlStatus');if(hs)hs.textContent=msg;const hp=$('homeDlProgress');if(hp)hp.style.width=pct+'%';
+  }
  }
- store.set('offlineDownloaded',{at:new Date().toISOString(),total:urls.length,failed,v:3});
+ await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+ store.set('offlineDownloaded',{at:new Date().toISOString(),total:urls.length,failed,v:4});
  downloading=false;btn.disabled=false;btn.textContent='⬇️ Dobara Check Karo (agar kuch reh gaya ho)';
  $('dlStatus').innerHTML=failed===0?'✅ <b>Sab kuch download ho gaya!</b> Ab internet band karke test karo — Quran, Ahadith, tables sab khulenge.':'⚠️ Download mukammal hua lekin '+failed+' cheezein fail huin. Internet check karke dobara button dabao, jo reh gaya wo aa jayega.';
  renderOfflineHome();
@@ -732,7 +737,7 @@ async function checkOfflineStatus(){
 }
 function renderOfflineHome(){
  const saved=store.get('offlineDownloaded',null);
- if(saved&&saved.failed===0&&saved.v===3){
+ if(saved&&saved.failed===0&&saved.v===4){
   $('offlineHomeCard').innerHTML='<h2>✅ Sab Kuch Save Hai — Offline Tayyar</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p>';
  }else{
   $('offlineHomeCard').innerHTML='<h2>⬇️ Sab Kuch Khud Save Ho Raha Hai</h2><p class="muted">Alag se download nahi karna — app pehli dafa khulte hi poora Quran, tamam Ahadith aur tables khud save kar leti hai. Bas pehli dafa app thodi der khuli rakho.</p><div class="progress"><div id="homeDlProgress"></div></div><p class="muted" id="homeDlStatus">Save shuru honay wala hai…</p>';
@@ -823,7 +828,7 @@ function closeTafseerReader(){$('tafseerReader').style.display='none';$('tafseer
 renderLastRead();loadSurahs();renderHadithBooks();renderBooks();renderDhikr();renderDuas();renderLists();renderTafseerBooks();renderAlarms();renderOfflineHome();
 loadDailyAyah();loadDailyHadith();loadPrayer(false);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-setTimeout(()=>{const sv=store.get('offlineDownloaded',null);if(navigator.onLine&&(!sv||sv.failed>0||sv.v!==3))downloadAllOffline();},1500);
+setTimeout(()=>{const sv=store.get('offlineDownloaded',null);if(navigator.onLine&&(!sv||sv.failed>0||sv.v!==4))downloadAllOffline();},1500);
 </script>
 </body>
 </html>
