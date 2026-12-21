@@ -57,8 +57,8 @@ input,select{width:100%;padding:13px 14px;border-radius:13px;border:1px solid va
 .spinner{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--accent2);border-radius:50%;margin:0 auto 12px;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(18,14,46,.96);border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:0;color:var(--muted);font-family:inherit;font-size:11px;padding:9px 2px 11px;cursor:pointer}
-nav button .ic{display:block;font-size:20px;margin-bottom:2px}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-family:inherit;font-size:10px;padding:9px 2px 11px;cursor:pointer}
+nav button .ic{display:block;font-size:18px;margin-bottom:2px}
 nav button.active{color:#f9a8d4;font-weight:700}
 .prayers{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
 .prayer{background:#17123d;border:1px solid var(--line);border-radius:14px;padding:11px;text-align:center}
@@ -67,6 +67,19 @@ nav button.active{color:#f9a8d4;font-weight:700}
 .count{font-size:64px;font-weight:700;margin:8px 0}
 .bigbtn{width:150px;height:150px;border-radius:50%;border:0;background:linear-gradient(145deg,var(--accent),var(--accent2));color:#fff;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 12px 34px rgba(168,85,247,.45)}
 .bigbtn:active{transform:scale(.96)}
+.bookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:14px 0}
+.bookcard{background:rgba(36,29,94,.72);border:1px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;color:var(--text);font-family:inherit;text-align:left}
+.bookcard:active{transform:scale(.98)}
+.bookcard.selected{border-color:#f9a8d4;box-shadow:0 0 0 2px rgba(249,168,212,.45)}
+.bookcard b{display:block;font-size:14px;margin-top:9px;line-height:1.35}
+.bookcard small{color:var(--muted);display:block;margin-top:3px;line-height:1.4}
+.cover{height:150px;border-radius:10px 14px 14px 10px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 12px 14px 20px;box-shadow:inset 6px 0 10px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.35);overflow:hidden}
+.cover:before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
+.cover:after{content:'✦ ☪ ✦';position:absolute;top:8px;left:0;right:0;font-size:12px;color:rgba(255,255,255,.85);letter-spacing:3px}
+.cover .cic{font-size:30px;margin:8px 0 4px}
+.cover .ctitle{font-weight:800;font-size:15px;line-height:1.3;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.cover .cauthor{font-size:11px;color:rgba(255,255,255,.92);margin-top:5px;line-height:1.35}
+.cover .cur{font-family:'Amiri Quran',serif;font-size:21px;color:#fde68a;line-height:1.5}
 .chip{display:inline-block;background:#17123d;border:1px solid var(--line);border-radius:999px;padding:7px 13px;margin:4px;cursor:pointer;color:var(--text);font-family:inherit;font-size:13px}
 .chip.on{background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:transparent}
 .bookbody{font-size:15px;line-height:1.85;color:#ede9fe}
@@ -223,6 +236,7 @@ Noor Library by Zyvira Studios — sadqa-e-jariya ke liye doston ke saath share 
 <nav>
 <button data-nav="home" class="active" onclick="showView('home')"><span class="ic">🏠</span>Home</button>
 <button data-nav="quran" onclick="showView('quran')"><span class="ic">📖</span>Quran</button>
+<button data-nav="tafseer" onclick="showView('tafseer')"><span class="ic">📗</span>Tafseer</button>
 <button data-nav="hadith" onclick="showView('hadith')"><span class="ic">🕌</span>Hadith</button>
 <button data-nav="books" onclick="showView('books')"><span class="ic">📚</span>Books</button>
 <button data-nav="duas" onclick="showView('duas')"><span class="ic">🤲</span>Duayein</button>
@@ -343,6 +357,14 @@ async function loadDailyAyah(){
   $('dailyAyah').innerHTML='<div class="arabic">'+esc(d[0].text)+'</div><div class="urdu">'+esc(d[1].text)+'</div><p class="muted">'+esc(d[0].surah.englishName)+' '+d[0].surah.number+':'+d[0].numberInSurah+'</p>';
  }catch(e){$('dailyAyah').innerHTML='<p class="muted">Aaj ki ayat load nahi ho saki.</p>'}
 }
+/* ---------- BOOK COVERS ---------- */
+const COVER_COLORS=[['#4c1d95','#db2777'],['#065f46','#d97706'],['#1e3a8a','#7c3aed'],['#7f1d1d','#d97706'],['#134e4a','#0891b2'],['#581c87','#2563eb'],['#831843','#b45309'],['#14532d','#65a30d']];
+function coverHTML(title,author,icon,idx,ur){
+ const c=COVER_COLORS[idx%COVER_COLORS.length];
+ return '<div class="cover" style="background:linear-gradient(150deg,'+c[0]+','+c[1]+')">'
+ +(ur?'<div class="cur">'+esc(ur)+'</div>':'<div class="cic">'+icon+'</div>')
+ +'<div class="ctitle">'+esc(title)+'</div><div class="cauthor">'+esc(author)+'</div></div>';
+}
 /* ---------- HADITH ---------- */
 const HADITH_BOOKS=[
  {id:'bukhari',name:'Sahih al-Bukhari',ur:'صحیح بخاری',author:'Imam Muhammad al-Bukhari',urdu:true},
@@ -358,9 +380,11 @@ const HADITH_BOOKS=[
 ];
 const HBASE='https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/';
 function renderHadithBooks(){
- $('hadithBooks').innerHTML=HADITH_BOOKS.map((b,i)=>
-  '<button class="listitem" onclick="openHadithBook('+i+')"><span class="num">🕌</span><span><b>'+esc(b.name)+'</b><small>'+esc(b.author)+' &bull; Arabic + '+(b.urdu?'Urdu + English':'English')+' tarjuma</small></span><span class="arname">'+esc(b.ur)+'</span></button>'
- ).join('');
+ $('hadithBooks').innerHTML='<div class="bookgrid">'+HADITH_BOOKS.map((b,i)=>
+  '<button class="bookcard" onclick="openHadithBook('+i+')">'
+  +coverHTML(b.name,b.author,'🕌',i,b.ur)
+  +'<b>'+esc(b.name)+'</b><small>✍️ '+esc(b.author)+'</small><small>Arabic + '+(b.urdu?'Urdu + English':'English')+' tarjuma</small></button>'
+ ).join('')+'</div>';
 }
 let hadithState=null;
 async function fetchEdition(name){
@@ -452,11 +476,14 @@ const BOOKS=[
 {title:'Akhlaq aur Adab',cat:'Akhlaq',desc:'Roz-marra zindagi ke islami adab',body:'<h3>Sachai aur Amanat</h3><p>Sach bolo, waada pura karo, amanat ada karo — ye momin ki pehchan hai.</p><h3>Walidain aur Rishtay</h3><p>Walidain ke saath husn-e-sulook, rishtedaron se sila-rehmi aur parosiyon ka khayal Islam ki taleemat ka aham hissa hai.</p><h3>Roz ke Adab</h3><p>Salam mein pehal karo, khana Bismillah se shuru karo, daayein haath se khao, kisi ko takleef na do, gussa zabt karo, aur har kaam mein narmi ikhtiyar karo. Nabi ﷺ ne farmaya ke behtareen musalman wo hai jis ke haath aur zuban se dusre musalman mehfooz rahen (Bukhari o Muslim).</p>'},
 {title:'Bachon ke Liye Islami Taleemat',cat:'Bachy',desc:'Bachon ko sikhane wali bunyadi baatein',body:'<h3>Bunyadi Baatein</h3><p>Allah ek hai, Muhammad ﷺ Allah ke aakhri Rasool hain, Quran Allah ki kitab hai.</p><h3>Roz ki Aadatein</h3><p>Har kaam Bismillah se shuru karna, salam karna, sach bolna, walidain ki baat manna, khana daayein haath se khana, sone se pehle dua parhna.</p><h3>Yaad Karne Wali Cheezein</h3><p>Kalima Tayyiba, Surah Fatiha, Surah Ikhlas, khane peene aur sone jaghne ki duayein, paanch waqt ki namazon ke naam.</p>'}
 ];
+const BOOK_ICONS={'Seerat':'🌙','Ibadat':'🕌','Bunyadi Taleemat':'☪️','Duayein':'🤲','Seerat o Tareekh':'📜','Akhlaq':'💚','Bachy':'🧒'};
 function renderBooks(list){
- $('booksList').innerHTML=(list||BOOKS).map(b=>{
+ $('booksList').innerHTML='<div class="bookgrid">'+(list||BOOKS).map(b=>{
   const i=BOOKS.indexOf(b);
-  return '<button class="listitem" onclick="openBook('+i+')"><span class="num">📚</span><span><b>'+esc(b.title)+'</b><small>'+esc(b.cat)+' &bull; '+esc(b.desc)+'</small></span></button>';
- }).join('')||'<p class="muted">Koi kitab nahi mili.</p>';
+  return '<button class="bookcard" onclick="openBook('+i+')">'
+  +coverHTML(b.title,'Zyvira Studios',BOOK_ICONS[b.cat]||'📚',i+2)
+  +'<b>'+esc(b.title)+'</b><small>✍️ Tayyar karda: Zyvira Studios</small><small>'+esc(b.cat)+' &bull; '+esc(b.desc)+'</small></button>';
+ }).join('')+'</div>'+(((list||BOOKS).length)?'':'<p class="muted">Koi kitab nahi mili.</p>');
 }
 function filterBooks(){
  const q=$('bookSearch').value.trim().toLowerCase();
@@ -466,7 +493,8 @@ function openBook(i){
  const b=BOOKS[i];const r=$('bookReader');
  $('booksListWrap').style.display='none';r.style.display='block';
  r.innerHTML='<div class="row" style="margin:10px 0"><button class="btn ghost small" onclick="closeBook()">← Wapas</button></div>'
- +'<h2>'+esc(b.title)+'</h2><p class="muted">'+esc(b.cat)+' &bull; mukhtasar guide — tafseel ke liye mustanad kitab/alim se rujoo karo</p>'
+ +'<div style="max-width:220px;margin:0 auto">'+coverHTML(b.title,'Zyvira Studios',BOOK_ICONS[b.cat]||'📚',i+2)+'</div>'
+ +'<h2>'+esc(b.title)+'</h2><p class="muted">✍️ Tayyar karda: Zyvira Studios &bull; '+esc(b.cat)+' &bull; mukhtasar guide — tafseel ke liye mustanad kitab/alim se rujoo karo</p>'
  +'<div class="card bookbody">'+b.body+'</div>';
  window.scrollTo({top:0});
 }
@@ -730,8 +758,11 @@ function stripHtml(html){
  return (d.textContent||'').replace(/\s+/g,' ').trim();
 }
 function renderTafseerBooks(){
- $('tafseerBooks').innerHTML=TAFSEER_BOOKS.map(b=>'<button class="chip'+(b.id===tafseerEdition?' on':'')+'" onclick="setTafseerBook(\''+b.id+'\')">'+esc(b.name)+'</button>').join('')
- +'<p class="muted">'+esc((TAFSEER_BOOKS.find(b=>b.id===tafseerEdition)||{}).author||'')+'</p>';
+ $('tafseerBooks').innerHTML='<div class="bookgrid">'+TAFSEER_BOOKS.map((b,i)=>
+  '<button class="bookcard'+(b.id===tafseerEdition?' selected':'')+'" onclick="setTafseerBook(\''+b.id+'\')">'
+  +coverHTML(b.name,b.author,'📗',i+4)
+  +'<b>'+esc(b.name)+'</b><small>✍️ '+esc(b.author)+'</small><small>'+(b.id===tafseerEdition?'✅ Chuni hui kitab':'Parhne ke liye chuno')+'</small></button>'
+ ).join('')+'</div>';
 }
 function setTafseerBook(id){tafseerEdition=id;store.set('tafseerEdition',id);renderTafseerBooks()}
 function renderTafseerSurahs(list){
