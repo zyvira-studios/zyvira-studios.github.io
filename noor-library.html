@@ -108,6 +108,7 @@ ul.tight{line-height:1.9;padding-left:20px;margin:6px 0}
 <p class="brand">Quran o Hadith &bull; by Zyvira Studios</p>
 <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
 <p class="muted" style="text-align:center" id="hijriDate"></p>
+<div style="text-align:center;margin-top:8px"><button class="btn small" id="langBtn" onclick="toggleLang()">🌐 English</button></div>
 </header>
 <main>
 <section class="view active" id="view-home">
@@ -374,19 +375,43 @@ const HADITH_BOOKS=[
  {id:'nasai',name:'Sunan an-Nasai',ur:'سنن نسائی',author:'Imam an-Nasai',urdu:true},
  {id:'ibnmajah',name:'Sunan Ibn Majah',ur:'سنن ابن ماجہ',author:'Imam Ibn Majah',urdu:true},
  {id:'malik',name:'Muwatta Malik',ur:'موطا امام مالک',author:'Imam Malik ibn Anas',urdu:true},
- {id:'nawawi',name:'40 Hadith Nawawi',ur:'اربعین نووی',author:'Imam an-Nawawi',urdu:false},
- {id:'qudsi',name:'40 Hadith Qudsi',ur:'احادیث قدسیہ',author:'Compiled collection',urdu:false},
- {id:'dehlawi',name:'40 Hadith — Shah Waliullah',ur:'اربعین شاہ ولی اللہ',author:'Shah Waliullah Dehlawi',urdu:false}
+ {id:'nawawi',name:'40 Hadith Nawawi',ur:'اربعین نووی',author:'Imam an-Nawawi',urdu:true,toonUrdu:true},
+ {id:'qudsi',name:'40 Hadith Qudsi',ur:'احادیث قدسیہ',author:'Compiled collection',urdu:true,toonUrdu:true},
+ {id:'dehlawi',name:'40 Hadith — Shah Waliullah',ur:'اربعین شاہ ولی اللہ',author:'Shah Waliullah Dehlawi',urdu:true,toonUrdu:true}
 ];
 const HBASE='https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/';
 function renderHadithBooks(){
  $('hadithBooks').innerHTML='<div class="bookgrid">'+HADITH_BOOKS.map((b,i)=>
   '<button class="bookcard" onclick="openHadithBook('+i+')">'
   +coverHTML(b.name,b.author,'🕌',i,b.ur)
-  +'<b>'+esc(b.name)+'</b><small>✍️ '+esc(b.author)+'</small><small>Arabic + '+(b.urdu?'Urdu + English':'English')+' tarjuma</small></button>'
+  +'<b>'+esc(b.name)+'</b><small>✍️ '+esc(b.author)+'</small><small>Arabic + Urdu + English tarjuma</small></button>'
  ).join('')+'</div>';
 }
 let hadithState=null;
+function parseToon(text){
+ const rows=[];let i=text.indexOf(':\n');if(i<0)i=text.indexOf(':');
+ let rest=text.slice(i+1);let pos=0;
+ function readQuoted(){
+  while(pos<rest.length&&rest[pos]!=='"')pos++;
+  pos++;let out='';
+  while(pos<rest.length){
+   if(rest[pos]==='"'){if(rest[pos+1]==='"'){out+='"';pos+=2}else{pos++;break}}
+   else{out+=rest[pos];pos++}
+  }
+  return out;
+ }
+ while(true){
+  const num=readQuoted();if(!num||isNaN(parseInt(num)))break;
+  const txt=readQuoted();rows.push({hadithnumber:num,text:txt});
+  if(pos>=rest.length)break;
+ }
+ return rows;
+}
+async function fetchToonUrdu(bookId){
+ const r=await fetch('https://cdn.jsdelivr.net/gh/HsnSaboor/hadith-api-toon@main/editions/'+bookId+'/translations/ur/sections/1.toon');
+ if(!r.ok)throw new Error('toon');
+ return parseToon(await r.text());
+}
 async function fetchEdition(name){
  const r=await fetch(HBASE+name+'.min.json');if(!r.ok)throw new Error(name);return r.json();
 }
@@ -395,9 +420,11 @@ async function openHadithBook(idx){
  $('hadithListWrap').style.display='none';r.style.display='block';
  loading(r,b.name+' load ho rahi hai — pehli dafa thoda waqt lagega…');window.scrollTo({top:0});
  try{
-  const trans=b.urdu?'urd-':'eng-';
-  const [ara,tr]=await Promise.all([fetchEdition('ara-'+b.id),fetchEdition(trans+b.id)]);
-  const trMap={};tr.hadiths.forEach(h=>trMap[h.hadithnumber]=h.text);
+  const ara=await fetchEdition('ara-'+b.id);
+  let trList;
+  if(b.toonUrdu){trList=await fetchToonUrdu(b.id)}
+  else{const tr=await fetchEdition('urd-'+b.id);trList=tr.hadiths}
+  const trMap={};trList.forEach(h=>trMap[h.hadithnumber]=h.text);
   hadithState={book:b,ara:ara.hadiths,trMap,engMap:null,sections:(ara.metadata&&ara.metadata.sections)||{},page:0,query:'',section:''};
   renderHadithReader();
  }catch(e){fail(r)}
@@ -419,10 +446,17 @@ function renderHadithReader(){
  let secOpts='<option value="">Tamam Abwaab (Chapters)</option>';
  Object.keys(s.sections).forEach(k=>{if(s.sections[k])secOpts+='<option value="'+esc(k)+'"'+(String(s.section)===String(k)?' selected':'')+'>'+esc(k)+'. '+esc(s.sections[k])+'</option>'});
  let h='<div class="row" style="margin:10px 0"><button class="btn ghost small" onclick="closeHadithReader()">← Wapas</button>'
- +(b.urdu?'<button class="btn ghost small" onclick="toggleHadithEnglish()">English: '+(s.engMap?'ON':'OFF')+'</button>':'')+'</div>';
+ +'<button class="btn ghost small" onclick="toggleHadithEnglish()">English: '+(s.engMap?'ON':'OFF')+'</button>'+'</div>';
  h+='<h2>'+esc(b.name)+'</h2><p class="muted">'+esc(b.author)+' &bull; kul '+s.ara.length+' ahadith &bull; '+(b.urdu?'Urdu tarjuma':'English tarjuma')+'</p>';
  h+='<input placeholder="Hadith number ya lafz talash karo…" value="'+esc(s.query)+'" oninput="hadithSearch(this.value)">';
  h+='<select onchange="hadithSection(this.value)">'+secOpts+'</select>';
+ const secKeys=Object.keys(s.sections).filter(k=>s.sections[k]);
+ if(secKeys.length>1){
+  h+='<div class="card"><h2>📚 Jild / Kitab (Abwaab) — kul '+secKeys.length+'</h2><p class="muted">Har jild/kitab par click karo, usi ki ahadith aa jayengi. Tamam ahadith Arabic + Urdu tarjuma ke saath hain.</p><div>'
+  +'<button class="chip'+(!s.section?' on':'')+'" onclick="hadithSection(\'\')">Tamam Ahadith</button>'
+  +secKeys.map(k=>{const cnt=s.ara.filter(x=>x.reference&&String(x.reference.book)===String(k)).length;return '<button class="chip'+(String(s.section)===String(k)?' on':'')+'" onclick="hadithSection(\''+esc(k)+'\')">'+esc(k)+'. '+esc(s.sections[k])+' ('+cnt+')</button>'}).join('')
+  +'</div></div>';
+ }
  h+='<p class="muted">'+list.length+' ahadith mili &bull; Safha '+(s.page+1)+' / '+pages+'</p>';
  slice.forEach(hd=>{
   const tr=s.trMap[hd.hadithnumber]||'';
@@ -430,7 +464,7 @@ function renderHadithReader(){
   const grades=(hd.grades||[]).map(g=>g.name+': '+g.grade).join(' &bull; ');
   h+='<div class="ayah"><div class="ayahhead"><span>'+esc(b.name)+' #'+esc(hd.hadithnumber)+(hd.reference?' &bull; Kitab '+esc(hd.reference.book)+', Hadith '+esc(hd.reference.hadith):'')+'</span></div>'
    +'<div class="arabic">'+esc(hd.text)+'</div>'
-   +(tr?(b.urdu?'<div class="urdu">'+esc(tr)+'</div>':'<div class="english" style="display:block">'+esc(tr)+'</div>'):'<p class="muted">Is hadith ka tarjuma is edition mein mojood nahi.</p>')
+   +(tr?('<div class="urdu">'+esc(tr)+'</div>'):'<p class="muted">Is hadith ka tarjuma is edition mein mojood nahi.</p>')
    +(en?'<div class="english" style="display:block">'+esc(en)+'</div>':'')
    +(grades?'<p class="muted">Darja: '+grades+'</p>':'')
    +'</div>';
@@ -508,8 +542,12 @@ async function loadPrayer(manual){
   const j=await r.json();const t=j.data.timings;window._todayTimings=t;store.set('todayTimings',{date:new Date().toDateString(),timings:t,city});
   const names=[['Fajr','فجر'],['Sunrise','طلوع آفتاب'],['Dhuhr','ظہر'],['Asr','عصر'],['Maghrib','مغرب'],['Isha','عشاء']];
   const html='<p class="muted">'+esc(city)+' &bull; '+esc(j.data.date.hijri.day)+' '+esc(j.data.date.hijri.month.en)+' '+esc(j.data.date.hijri.year)+' Hijri</p><div class="prayers">'
-   +names.map(n=>'<div class="prayer"><span>'+n[0]+' '+n[1]+'</span><b>'+esc(t[n[0]])+'</b></div>').join('')+'</div>';
-  $('prayerTimes').innerHTML=html;$('homePrayer').innerHTML=html;
+   +names.map(n=>{
+     const ps=prayerSettings[n[0]]||{};
+     const azan=ps.azan||t[n[0]].slice(0,5);
+     return '<div class="prayer"><span>'+n[0]+' '+n[1]+'</span><b>'+esc(azan)+'</b><small>Azan'+(ps.azan?' (khud set ki)':'')+'</small>'+(ps.jamaat?'<b style="color:#f9a8d4">'+esc(ps.jamaat)+'</b><small>Jamaat</small>':'')+'</div>';
+   }).join('')+'</div>';
+  $('prayerTimes').innerHTML=html;$('homePrayer').innerHTML=html;if($('alarmRows'))renderAlarms();
  }catch(e){$('prayerTimes').innerHTML='<p class="muted">Auqaat load nahi ho sakay — sheher ka naam check karo.</p>';$('homePrayer').innerHTML='<p class="muted">Auqaat load nahi ho sakay.</p>'}
 }
 const DHIKR=[['Subhan Allah','سُبْحَانَ اللَّهِ'],['Alhamdulillah','الْحَمْدُ لِلَّهِ'],['Allahu Akbar','اللَّهُ أَكْبَرُ'],['La ilaha illallah','لَا إِلَٰهَ إِلَّا اللَّهُ'],['Astaghfirullah','أَسْتَغْفِرُ اللَّهَ'],['Durood Sharif','اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ']];
@@ -589,9 +627,29 @@ async function load99Names(){
 /* ---------- NAMAZ ALARM ---------- */
 const PRAYERS=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
 let alarmSettings=store.get('alarms',{Fajr:true,Dhuhr:false,Asr:false,Maghrib:true,Isha:false});
+let prayerSettings=store.get('prayerSettings',{});
 function renderAlarms(){
- $('alarmRows').innerHTML=PRAYERS.map(p=>'<div class="switchrow"><span>🔔 '+p+' Alarm</span><input type="checkbox" '+(alarmSettings[p]?'checked':'')+' onchange="setAlarm(\''+p+'\',this.checked)"></div>').join('');
+ $('alarmRows').innerHTML='<p class="muted">Har namaz ki <b>Azan</b> aur <b>Jamaat</b> ka waqt khud set karo. Azan khali chhodo to sheher ke hisaab se khud aa jayegi. Alarm ke liye Azan/Jamaat dono ke alag switch hain.</p>'
+ +PRAYERS.map(p=>{
+   const ps=prayerSettings[p]||{};
+   const auto=(window._todayTimings&&window._todayTimings[p])?window._todayTimings[p].slice(0,5):'';
+   return '<div class="card" style="margin:8px 0"><b>🕌 '+p+'</b>'
+   +'<div class="row" style="margin-top:8px"><label style="flex:1">Azan<br><input type="time" value="'+esc(ps.azan||auto)+'" onchange="setPrayerTime(\''+p+'\',\'azan\',this.value)"></label>'
+   +'<label style="flex:1">Jamaat<br><input type="time" value="'+esc(ps.jamaat||'')+'" onchange="setPrayerTime(\''+p+'\',\'jamaat\',this.value)"></label></div>'
+   +'<div class="switchrow"><span>🔔 Azan Alarm</span><input type="checkbox" '+(alarmSettings[p]?'checked':'')+' onchange="setAlarm(\''+p+'\',this.checked)"></div>'
+   +'<div class="switchrow"><span>🔔 Jamaat Alarm</span><input type="checkbox" '+(alarmSettings[p+'Jamaat']?'checked':'')+' onchange="setAlarm(\''+p+'Jamaat\',this.checked)"></div></div>';
+ }).join('')
+ +'<button class="btn ghost small" onclick="resetPrayerTimes()">↩️ Azan waqt sheher ke hisaab par wapas karo</button>';
  $('alarmStatus').textContent=('Notification'in window)?('Notification ijazat: '+Notification.permission):'Is browser mein notification nahi chalti.';
+}
+function setPrayerTime(p,kind,val){
+ if(!prayerSettings[p])prayerSettings[p]={};
+ prayerSettings[p][kind]=val;store.set('prayerSettings',prayerSettings);
+ loadPrayer(false);
+}
+function resetPrayerTimes(){
+ PRAYERS.forEach(p=>{if(prayerSettings[p])prayerSettings[p].azan=''});
+ store.set('prayerSettings',prayerSettings);renderAlarms();loadPrayer(false);
 }
 function setAlarm(p,on){alarmSettings[p]=on;store.set('alarms',alarmSettings);if(on)enableAlarmNotifications()}
 async function enableAlarmNotifications(){
@@ -624,9 +682,15 @@ setInterval(()=>{
  if(!t)return;
  const now=new Date();const hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  PRAYERS.forEach(p=>{
-  if(alarmSettings[p]&&t[p]&&t[p].slice(0,5)===hhmm){
-   const key=p+hhmm+now.toDateString();
-   if(lastAlarmKey!==key){lastAlarmKey=key;fireAlarm(p)}
+  const ps=prayerSettings[p]||{};
+  const azan=ps.azan||(t[p]?t[p].slice(0,5):'');
+  if(alarmSettings[p]&&azan===hhmm){
+   const key=p+'Azan'+hhmm+now.toDateString();
+   if(lastAlarmKey!==key){lastAlarmKey=key;fireAlarm(p+' Azan')}
+  }
+  if(alarmSettings[p+'Jamaat']&&ps.jamaat&&ps.jamaat===hhmm){
+   const key=p+'Jamaat'+hhmm+now.toDateString();
+   if(lastAlarmKey!==key){lastAlarmKey=key;fireAlarm(p+' Jamaat')}
   }
  });
 },20000);
@@ -679,8 +743,9 @@ function offlineUrls(){
  for(let i=1;i<=30;i++)urls.push('https://api.alquran.cloud/v1/juz/'+i+'/editions/quran-uthmani,ur.jalandhry,en.sahih,ar.alafasy');
  HADITH_BOOKS.forEach(b=>{
   urls.push(HBASE+'ara-'+b.id+'.min.json');
-  urls.push(HBASE+(b.urdu?'urd-':'eng-')+b.id+'.min.json');
-  if(b.urdu)urls.push(HBASE+'eng-'+b.id+'.min.json');
+  if(b.toonUrdu)urls.push('https://cdn.jsdelivr.net/gh/HsnSaboor/hadith-api-toon@main/editions/'+b.id+'/translations/ur/sections/1.toon');
+  else urls.push(HBASE+'urd-'+b.id+'.min.json');
+  urls.push(HBASE+'eng-'+b.id+'.min.json');
  });
  const city=encodeURIComponent(store.get('city','Lahore'));
  const d=new Date();
@@ -721,7 +786,7 @@ async function downloadAllOffline(){
   }
  }
  await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
- store.set('offlineDownloaded',{at:new Date().toISOString(),total:urls.length,failed,v:4});
+ store.set('offlineDownloaded',{at:new Date().toISOString(),total:urls.length,failed,v:5});
  downloading=false;btn.disabled=false;btn.textContent='⬇️ Dobara Check Karo (agar kuch reh gaya ho)';
  $('dlStatus').innerHTML=failed===0?'✅ <b>Sab kuch download ho gaya!</b> Ab internet band karke test karo — Quran, Ahadith, tables sab khulenge.':'⚠️ Download mukammal hua lekin '+failed+' cheezein fail huin. Internet check karke dobara button dabao, jo reh gaya wo aa jayega.';
  renderOfflineHome();
@@ -737,7 +802,7 @@ async function checkOfflineStatus(){
 }
 function renderOfflineHome(){
  const saved=store.get('offlineDownloaded',null);
- if(saved&&saved.failed===0&&saved.v===4){
+ if(saved&&saved.failed===0&&saved.v===5){
   $('offlineHomeCard').innerHTML='<h2>✅ Sab Kuch Save Hai — Offline Tayyar</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p>';
  }else{
   $('offlineHomeCard').innerHTML='<h2>⬇️ Sab Kuch Khud Save Ho Raha Hai</h2><p class="muted">Alag se download nahi karna — app pehli dafa khulte hi poora Quran, tamam Ahadith aur tables khud save kar leti hai. Bas pehli dafa app thodi der khuli rakho.</p><div class="progress"><div id="homeDlProgress"></div></div><p class="muted" id="homeDlStatus">Save shuru honay wala hai…</p>';
@@ -824,11 +889,38 @@ async function openTafseerSurah(n){
  }catch(e){fail(r)}
 }
 function closeTafseerReader(){$('tafseerReader').style.display='none';$('tafseerListWrap').style.display='block'}
+
+/* ---------- LANGUAGE URDU / ENGLISH ---------- */
+const I18N_EN={"Quran o Hadith": "Quran & Hadith", "Ahadith": "Hadith", "Islamic Books": "Islamic Books", "Namaz o Tasbeeh": "Prayer & Tasbeeh", "114 Surah, Urdu + English tarjuma, tilawat": "114 Surahs, Urdu + English translation, recitation", "Bukhari, Muslim aur tamam bari kitabein": "Bukhari, Muslim and all major books", "Seerat, duayein, namaz, kalimas": "Seerah, duas, prayer, kalimas", "Auqaat, tasbeeh, zakat calculator": "Prayer times, tasbeeh, zakat calculator", "Ibn Kathir Urdu + 4 aur Urdu tafseerein": "Ibn Kathir Urdu + 4 more Urdu tafseers", "Masnoon Duayein": "Masnoon Duas", "Khana, sona, safar, ghar, masjid ki duayein": "Duas for eating, sleeping, travel, home, masjid", "Khana, kamai aur aamaal ki mukammal lists": "Complete lists: food, earnings and deeds", "Tamam Lists": "All Lists", "99 Naam, islami maheenay, aham din": "99 Names, Islamic months, important days", "Offline Download": "Offline", "Ek dafa sab download — phir baghair internet": "Everything saves once — then works without internet", "Duayein": "Duas", "Lists": "Lists", "Namaz": "Prayer", "Home": "Home", "Quran": "Quran", "Tafseer": "Tafseer", "Hadith": "Hadith", "Books": "Books", "Aaj ki Ayat": "Verse of the Day", "Aaj ki Hadith": "Hadith of the Day", "Namaz ke Auqaat": "Prayer Times", "Quran Majeed": "The Holy Quran", "30 Paray (Juz)": "30 Juz (Parts)", "Bookmarks": "Bookmarks", "Ahadith ki Kitabein": "Hadith Books", "Arabic + Urdu tarjuma + English tarjuma, hadith number aur reference ke saath": "Arabic + Urdu + English translation, with hadith number and reference", "Islamic Books Library": "Islamic Books Library", "Parhne ke liye mukhtasar kitabein aur guides — Seerat, duayein, namaz, roza, zakat aur deen ki bunyadi taleemat": "Short books and guides to read — Seerah, duas, prayer, fasting, zakat and basics of Islam", "Tafseer-e-Quran": "Tafseer of the Quran", "Halal / Haram aur Tamam Lists": "Halal / Haram and All Lists", "Namaz, Tasbeeh aur Zakat": "Prayer, Tasbeeh and Zakat", "🕋 Namaz ke Auqaat": "🕋 Prayer Times", "Auqaat Dekho": "Show Times", "⏰ Namaz Alarm": "⏰ Prayer Alarm", "🔔 Notification Ijazat Do": "🔔 Allow Notifications", "Alarm Test Karo": "Test Alarm", "🗓️ Namaz Time Table — Poora Maheena": "🗓️ Prayer Timetable — Full Month", "Is Maheenay Ka Table": "This Month", "Aglay Maheenay Ka": "Next Month", "🌙 Roza Time Table — Ramzan": "🌙 Fasting Timetable — Ramadan", "Ramzan Ka Table Dekho": "Show Ramadan Table", "⬇️ Offline — Sab Kuch Ek Dafa Download Karo": "⬇️ Offline — Everything Saved", "⬇️ Dobara Check Karo (agar kuch reh gaya ho)": "⬇️ Check Again (if anything is missing)", "✨ Allah ke 99 Naam (Asma-ul-Husna)": "✨ 99 Names of Allah (Asma-ul-Husna)", "99 Naam Dekho": "Show 99 Names", "← Wapas": "← Back", "Tamam Ahadith": "All Hadith", "Tamam Abwaab (Chapters)": "All Chapters (Books)", "Surah talash karo… masalan Yaseen, 36, Baqarah": "Search surah… e.g. Yaseen, 36, Baqarah", "Kitab talash karo…": "Search book…", "Surah talash karo…": "Search surah…", "Dua talash karo… masalan khana, sona, safar": "Search dua… e.g. food, sleep, travel", "Sheher — masalan Lahore": "City — e.g. Lahore", "Hadith number ya lafz talash karo…": "Search hadith number or word…", "Load ho raha hai…": "Loading…", "Surah list load ho rahi hai…": "Loading surah list…", "✅ Sab Kuch Save Hai — Offline Tayyar": "✅ Everything Saved — Offline Ready", "⬇️ Sab Kuch Khud Save Ho Raha Hai": "⬇️ Everything Is Saving Automatically", "Azan": "Azan", "Jamaat": "Jamaat (Congregation)", "🔔 Azan Alarm": "🔔 Azan Alarm", "🔔 Jamaat Alarm": "🔔 Jamaat Alarm", "↩️ Azan waqt sheher ke hisaab par wapas karo": "↩️ Reset Azan times to city calculation", "Tayyar karda: Zyvira Studios": "Compiled by: Zyvira Studios", "✍️ Tayyar karda: Zyvira Studios": "✍️ Compiled by: Zyvira Studios", "Parhne ke liye chuno": "Tap to select", "✅ Chuni hui kitab": "✅ Selected book", "Har ayat ki tafseer Urdu mein — kitab chuno, phir surah kholo. Quran parhte hue har ayat par": "Tafseer of every verse in Urdu — choose a book, then open a surah. While reading the Quran, every verse also has a", "button bhi hai.": "button.", "Roz-marra ki duayein — Arabic, Roman parhai aur Urdu matlab ke saath. Ye app mein save hain, offline bhi chalti hain.": "Daily duas — with Arabic, Roman transliteration and Urdu meaning. Saved in the app, works offline."};
+let appLang=store.get('appLang','ur');
+function translateNode(root){
+ if(appLang!=='en')return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(n=>{
+  const t=n.nodeValue.trim();
+  if(I18N_EN[t])n.nodeValue=n.nodeValue.replace(t,I18N_EN[t]);
+ });
+ root.querySelectorAll&&root.querySelectorAll('input[placeholder]').forEach(inp=>{
+  if(I18N_EN[inp.placeholder])inp.placeholder=I18N_EN[inp.placeholder];
+ });
+}
+function applyLang(){
+ const btn=$('langBtn');if(btn)btn.textContent=appLang==='en'?'🌐 اردو (Urdu)':'🌐 English';
+ document.documentElement.lang=appLang==='en'?'en':'ur';
+ if(appLang==='en'){
+  translateNode(document.body);
+  new MutationObserver(muts=>{muts.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)translateNode(n)}))}).observe(document.body,{childList:true,subtree:true});
+ }
+}
+function toggleLang(){
+ appLang=appLang==='en'?'ur':'en';store.set('appLang',appLang);location.reload();
+}
 /* ---------- INIT ---------- */
-renderLastRead();loadSurahs();renderHadithBooks();renderBooks();renderDhikr();renderDuas();renderLists();renderTafseerBooks();renderAlarms();renderOfflineHome();
+renderLastRead();loadSurahs();renderHadithBooks();renderBooks();renderDhikr();renderDuas();renderLists();renderTafseerBooks();applyLang();renderAlarms();renderOfflineHome();
 loadDailyAyah();loadDailyHadith();loadPrayer(false);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-setTimeout(()=>{const sv=store.get('offlineDownloaded',null);if(navigator.onLine&&(!sv||sv.failed>0||sv.v!==4))downloadAllOffline();},1500);
+setTimeout(()=>{const sv=store.get('offlineDownloaded',null);if(navigator.onLine&&(!sv||sv.failed>0||sv.v!==5))downloadAllOffline();},1500);
 </script>
 </body>
 </html>
