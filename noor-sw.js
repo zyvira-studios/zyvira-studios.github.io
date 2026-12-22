@@ -1,4 +1,4 @@
-const SHELL='noor-shell-v2';
+const SHELL='noor-shell-v3';
 const DATA='noor-data-v2';
 const SHELL_URLS=['./noor-library.html','./noor-manifest.webmanifest','./noor-icon-192.png','./noor-icon-512.png'];
 self.addEventListener('install',e=>{
@@ -23,7 +23,7 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(url.origin===self.location.origin){
-    e.respondWith(fetch(req).then(res=>{
+    e.respondWith(fetch(req,{cache:'no-store'}).then(res=>{
       if(res&&res.ok){const copy=res.clone();caches.open(SHELL).then(c=>c.put(req,copy));}
       return res;
     }).catch(()=>caches.match(req).then(hit=>hit||caches.match('./noor-library.html'))));
