@@ -550,7 +550,7 @@ function openBook(i){
  $('booksListWrap').style.display='none';r.style.display='block';
  r.innerHTML='<div class="row" style="margin:10px 0"><button class="btn ghost small" onclick="closeBook()">← Wapas</button></div>'
  +'<div style="max-width:220px;margin:0 auto">'+coverHTML(b.title,'Zyvira Studios',BOOK_ICONS[b.cat]||'📚',i+2)+'</div>'
- +'<h2>'+esc(b.title)+'</h2><p class="muted">✍️ Tayyar karda: Zyvira Studios &bull; '+esc(appLang==='ur'?BOOKS_UR[i].cat:b.cat)+' &bull; mukhtasar guide — tafseel ke liye mustanad kitab/alim se rujoo karo</p>'
+ +'<h2>'+esc(b.title)+'</h2><p class="muted">'+(appLang==='ur'?'✍️ تیار کردہ: زیویرا اسٹوڈیوز • '+esc(BOOKS_UR[i].cat)+' • مختصر رہنما — تفصیل کے لیے مستند کتاب/عالم سے رجوع کرو':'✍️ Compiled by: Zyvira Studios • '+esc(b.cat)+' • short guide — for details consult an authentic book/scholar')+'</p>'
  +'<div class="card bookbody"'+(appLang==='ur'?' dir="rtl" style="text-align:right"':'')+'>'+(appLang==='ur'?BOOKS_UR[i].body:b.body)+'</div>';
  window.scrollTo({top:0});
 }
