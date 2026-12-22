@@ -769,7 +769,7 @@ async function downloadAllOffline(){
  downloading=true;
  const btn=$('downloadAllBtn');btn.disabled=true;btn.textContent='Download ho raha hai… app band mat karo';
  $('dlProgressWrap').style.display='block';
- const urls=offlineUrls();let done=0,failed=0;
+ const urls=offlineUrls();let done=0,failed=0,newItems=0;
  const cache=await caches.open('noor-data-v2');
  let idx=0;
  async function worker(){
@@ -777,7 +777,7 @@ async function downloadAllOffline(){
    const url=urls[idx++];
    try{
     const hit=await cache.match(url);
-    if(!hit){let res=await fetch(url);if(!res.ok&&res.status!==404){res=await fetch(url)}if(res.ok)await cache.put(url,res.clone());else if(res.status!==404)failed++;}
+    if(!hit){let res=await fetch(url);if(!res.ok&&res.status!==404){res=await fetch(url)}if(res.ok){await cache.put(url,res.clone());newItems++}else if(res.status!==404)failed++;}
    }catch(e){failed++}
    done++;
    const pct=Math.round(done/urls.length*100);
@@ -786,9 +786,9 @@ async function downloadAllOffline(){
   }
  }
  await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
- store.set('offlineDownloaded',{at:new Date().toISOString(),total:urls.length,failed,v:5});
- downloading=false;btn.disabled=false;btn.textContent='⬇️ Dobara Check Karo (agar kuch reh gaya ho)';
- $('dlStatus').innerHTML=failed===0?'✅ <b>Sab kuch download ho gaya!</b> Ab internet band karke test karo — Quran, Ahadith, tables sab khulenge.':'⚠️ Download mukammal hua lekin '+failed+' cheezein fail huin. Internet check karke dobara button dabao, jo reh gaya wo aa jayega.';
+ store.set('offlineDownloaded',{at:new Date().toISOString(),total:urls.length,failed,v:5,newItems});
+ downloading=false;btn.disabled=false;btn.textContent='🔄 Update Check Karo (naya data lao)';
+ $('dlStatus').innerHTML=failed===0?(newItems>0?'✅ <b>Update ho gaya!</b> '+newItems+' nayi cheezein save ho gayin. Ab baghair internet bhi sab khulega.':'✅ <b>Sab up to date hai.</b> Koi naya data nahi mila, sab kuch pehle se save hai.'):'⚠️ Update check mukammal hua lekin '+failed+' cheezein fail huin. Internet check karke dobara button dabao.';
  renderOfflineHome();
 }
 async function checkOfflineStatus(){
@@ -803,13 +803,18 @@ async function checkOfflineStatus(){
 function renderOfflineHome(){
  const saved=store.get('offlineDownloaded',null);
  if(saved&&saved.failed===0&&saved.v===5){
-  $('offlineHomeCard').innerHTML='<h2>✅ Sab Kuch Save Hai — Offline Tayyar</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p>';
+  $('offlineHomeCard').innerHTML='<h2>✅ Sab Kuch Save Hai — Offline Tayyar</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p><p class="muted">🔄 <b>Auto-Update:</b> jab bhi internet on hoga, app khulte hi naya data khud check karke save kar legi. Aakhri check: '+new Date(saved.at).toLocaleString()+'</p><button class="btn small ghost" onclick="downloadAllOffline()">🔄 Abhi Update Check Karo</button>';
  }else{
   $('offlineHomeCard').innerHTML='<h2>⬇️ Sab Kuch Khud Save Ho Raha Hai</h2><p class="muted">Alag se download nahi karna — app pehli dafa khulte hi poora Quran, tamam Ahadith aur tables khud save kar leti hai. Bas pehli dafa app thodi der khuli rakho.</p><div class="progress"><div id="homeDlProgress"></div></div><p class="muted" id="homeDlStatus">Save shuru honay wala hai…</p>';
  }
 }
 if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){
- navigator.serviceWorker.register('noor-sw.js').catch(()=>{});
+ navigator.serviceWorker.register('noor-sw.js').then(reg=>{reg.update();setInterval(()=>reg.update(),60*60*1000)}).catch(()=>{});
+ let swReloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(swReloaded||sessionStorage.getItem('noor_sw_reloaded'))return;
+  swReloaded=true;sessionStorage.setItem('noor_sw_reloaded','1');location.reload();
+ });
 }
 
 /* ---------- TAFSEER ---------- */
@@ -923,7 +928,8 @@ function toggleLang(){setLang(appLang==='en'?'ur':'en')}
 renderLastRead();loadSurahs();renderHadithBooks();renderBooks();renderDhikr();renderDuas();renderLists();renderTafseerBooks();applyLang();renderAlarms();renderOfflineHome();
 loadDailyAyah();loadDailyHadith();loadPrayer(false);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-setTimeout(()=>{const sv=store.get('offlineDownloaded',null);if(navigator.onLine&&(!sv||sv.failed>0||sv.v!==5))downloadAllOffline();},1500);
+setTimeout(()=>{if(navigator.onLine)downloadAllOffline();},1500);
+window.addEventListener('online',()=>{setTimeout(()=>downloadAllOffline(),1000)});
 </script>
 </body>
 </html>
