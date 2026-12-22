@@ -804,8 +804,8 @@ async function checkOfflineStatus(){
 function renderOfflineHome(){
  if(downloading)return;
  const saved=store.get('offlineDownloaded',null);
- if(saved&&saved.failed===0&&saved.v===5){
-  $('offlineHomeCard').innerHTML='<h2>✅ Sab Kuch Save Hai — Offline Tayyar</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p><p class="muted">🔄 <b>Auto-Update:</b> jab bhi internet on hoga, app khulte hi naya data khud check karke save kar legi. Aakhri check: '+new Date(saved.at).toLocaleString()+'</p><button class="btn small ghost" onclick="downloadAllOffline()">🔄 Abhi Update Check Karo</button>';
+ if(saved){
+  $('offlineHomeCard').innerHTML='<h2>✅ Sab Kuch Save Hai — Offline Tayyar</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p>'+(saved.failed>0?'<p class="muted">⚠️ '+saved.failed+' cheezein is dafa nahi aa sakin — internet on honay par app khud dobara koshish karegi.</p>':'')+'<p class="muted">🔄 <b>Auto-Update:</b> jab bhi internet on hoga, app khulte hi naya data khud check karke save kar legi. Aakhri check: '+new Date(saved.at).toLocaleString()+'</p><button class="btn small ghost" onclick="downloadAllOffline()">🔄 Abhi Update Check Karo</button>';
  }else{
   $('offlineHomeCard').innerHTML='<h2>⬇️ Sab Kuch Khud Save Ho Raha Hai</h2><p class="muted">Alag se download nahi karna — app pehli dafa khulte hi poora Quran, tamam Ahadith aur tables khud save kar leti hai. Bas pehli dafa app thodi der khuli rakho.</p><div class="progress"><div id="homeDlProgress"></div></div><p class="muted" id="homeDlStatus">Save shuru honay wala hai…</p><p class="muted">🔄 <b>Auto-Update:</b> internet on ho to naya data khud aa jayega.</p><button class="btn small ghost" onclick="downloadAllOffline()">🔄 Abhi Update Check Karo</button>';
  }
