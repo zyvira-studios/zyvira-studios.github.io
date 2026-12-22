@@ -802,6 +802,7 @@ async function checkOfflineStatus(){
  el.innerHTML='Offline save shuda cheezein: <b>'+keys.length+'</b>'+(saved?' — aakhri mukammal download: '+new Date(saved.at).toLocaleString():' — abhi mukammal download nahi hua.')+usage+(navigator.onLine?'':' <b>Abhi internet band hai aur app chal rahi hai — offline kaam kar raha hai ✅</b>');
 }
 function renderOfflineHome(){
+ if(downloading)return;
  const saved=store.get('offlineDownloaded',null);
  if(saved&&saved.failed===0&&saved.v===5){
   $('offlineHomeCard').innerHTML='<h2>✅ Sab Kuch Save Hai — Offline Tayyar</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p><p class="muted">🔄 <b>Auto-Update:</b> jab bhi internet on hoga, app khulte hi naya data khud check karke save kar legi. Aakhri check: '+new Date(saved.at).toLocaleString()+'</p><button class="btn small ghost" onclick="downloadAllOffline()">🔄 Abhi Update Check Karo</button>';
@@ -813,7 +814,7 @@ if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){
  navigator.serviceWorker.register('noor-sw.js').then(reg=>{reg.update();setInterval(()=>reg.update(),60*60*1000)}).catch(()=>{});
  let swReloaded=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(swReloaded||sessionStorage.getItem('noor_sw_reloaded'))return;
+  if(swReloaded||sessionStorage.getItem('noor_sw_reloaded')||(typeof downloading!=='undefined'&&downloading))return;
   swReloaded=true;sessionStorage.setItem('noor_sw_reloaded','1');location.reload();
  });
 }
@@ -929,7 +930,7 @@ function toggleLang(){setLang(appLang==='en'?'ur':'en')}
 renderLastRead();loadSurahs();renderHadithBooks();renderBooks();renderDhikr();renderDuas();renderLists();renderTafseerBooks();applyLang();renderAlarms();renderOfflineHome();
 loadDailyAyah();loadDailyHadith();loadPrayer(false);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-setTimeout(()=>{if(navigator.onLine)downloadAllOffline();},1500);
+setTimeout(()=>{downloadAllOffline();},800);
 window.addEventListener('online',()=>{setTimeout(()=>downloadAllOffline(),1000)});
 </script>
 </body>
