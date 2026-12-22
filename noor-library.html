@@ -812,11 +812,6 @@ function renderOfflineHome(){
 }
 if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){
  navigator.serviceWorker.register('noor-sw.js').then(reg=>{reg.update();setInterval(()=>reg.update(),60*60*1000)}).catch(()=>{});
- let swReloaded=false;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(swReloaded||sessionStorage.getItem('noor_sw_reloaded')||(typeof downloading!=='undefined'&&downloading))return;
-  swReloaded=true;sessionStorage.setItem('noor_sw_reloaded','1');location.reload();
- });
 }
 
 /* ---------- TAFSEER ---------- */
