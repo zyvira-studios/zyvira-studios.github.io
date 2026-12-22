@@ -930,7 +930,7 @@ function toggleLang(){setLang(appLang==='en'?'ur':'en')}
 renderLastRead();loadSurahs();renderHadithBooks();renderBooks();renderDhikr();renderDuas();renderLists();renderTafseerBooks();applyLang();renderAlarms();renderOfflineHome();
 loadDailyAyah();loadDailyHadith();loadPrayer(false);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-setTimeout(()=>{downloadAllOffline();},800);
+downloadAllOffline();
 window.addEventListener('online',()=>{setTimeout(()=>downloadAllOffline(),1000)});
 </script>
 </body>
