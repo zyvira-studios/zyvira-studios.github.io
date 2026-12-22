@@ -767,6 +767,7 @@ async function downloadAllOffline(){
  if(downloading)return;
  if(!('caches'in window)){alert('Is browser mein offline save support nahi. Chrome/Safari ka naya version istemal karo.');return}
  downloading=true;
+ const hs0=$('homeDlStatus');if(hs0)hs0.textContent='🔄 Update check ho raha hai… naya data save ho raha hai';
  const btn=$('downloadAllBtn');btn.disabled=true;btn.textContent='Download ho raha hai… app band mat karo';
  $('dlProgressWrap').style.display='block';
  const urls=offlineUrls();let done=0,failed=0,newItems=0;
@@ -805,7 +806,7 @@ function renderOfflineHome(){
  if(saved&&saved.failed===0&&saved.v===5){
   $('offlineHomeCard').innerHTML='<h2>✅ Sab Kuch Save Hai — Offline Tayyar</h2><p class="muted">Poora Quran, tamam Ahadith aur tables phone mein save hain. Baghair internet bhi sab khulega.</p><p class="muted">🔄 <b>Auto-Update:</b> jab bhi internet on hoga, app khulte hi naya data khud check karke save kar legi. Aakhri check: '+new Date(saved.at).toLocaleString()+'</p><button class="btn small ghost" onclick="downloadAllOffline()">🔄 Abhi Update Check Karo</button>';
  }else{
-  $('offlineHomeCard').innerHTML='<h2>⬇️ Sab Kuch Khud Save Ho Raha Hai</h2><p class="muted">Alag se download nahi karna — app pehli dafa khulte hi poora Quran, tamam Ahadith aur tables khud save kar leti hai. Bas pehli dafa app thodi der khuli rakho.</p><div class="progress"><div id="homeDlProgress"></div></div><p class="muted" id="homeDlStatus">Save shuru honay wala hai…</p>';
+  $('offlineHomeCard').innerHTML='<h2>⬇️ Sab Kuch Khud Save Ho Raha Hai</h2><p class="muted">Alag se download nahi karna — app pehli dafa khulte hi poora Quran, tamam Ahadith aur tables khud save kar leti hai. Bas pehli dafa app thodi der khuli rakho.</p><div class="progress"><div id="homeDlProgress"></div></div><p class="muted" id="homeDlStatus">Save shuru honay wala hai…</p><p class="muted">🔄 <b>Auto-Update:</b> internet on ho to naya data khud aa jayega.</p><button class="btn small ghost" onclick="downloadAllOffline()">🔄 Abhi Update Check Karo</button>';
  }
 }
 if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){
