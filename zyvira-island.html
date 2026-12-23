@@ -77,6 +77,7 @@
 <input id="teamCodeInput" maxlength="4" placeholder="TEAM" style="margin-bottom:14px" title="Team code (optional) — doston ke saath khelo">
 <p style="font-size:12px;opacity:.85;margin:-6px 0 12px">👥 Team code likho ya khali chhoro — game mein 📜 missions aur 👥 team button bhi hain</p>
 <button id="playBtn">▶ Play Online</button>
+<p style="font-size:13px;opacity:.95;margin-top:12px">🆕 <b>v6:</b> 🗼 Lighthouse (roshni minar) + ghoomti roshni, raat ko sitaaray aur chaand, 2 naye missions!</p>
 <p style="font-size:13px;opacity:.85;margin-top:14px">PC: WASD + mouse drag &nbsp;•&nbsp; Mobile: joystick + JUMP button</p><p style="font-size:11px;opacity:.6;margin-top:8px">3D models: Quaternius (CC0) via Poly Pizza</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -698,37 +699,34 @@ player.position.set(px,py,pz);scene.add(player);
 var myId='p'+Math.random().toString(36).slice(2,10);
 var myName='Player-'+Math.floor(1000+Math.random()*9000);
 var others={}; // id -> {char,tx,ty,tz,try,moving,lastSeen,name,walkPh}
-var mpClient=null,mpConnected=false,mpTopic='zyvira-island-v2/players/';
+var mpClient=null,mpClients=[],mpConnected=false,mpTopic='zyvira-island-v2/players/',mpSeenTeam={};
 var mpEl=document.getElementById('mpStatus');
 function mpCount(){return 1+Object.keys(others).length;}
+function mpLiveClients(){return mpClients.filter(function(c){return c&&c.connected;});}
 function updateMpHud(){
-  mpEl.textContent=mpConnected?('👥 Players online: '+mpCount()):'🌐 Multiplayer connecting… (single player chal raha hai)';
+  var n=mpLiveClients().length;mpConnected=n>0;mpClient=mpLiveClients()[0]||mpClients[0]||null;
+  mpEl.textContent=mpConnected?('👥 Players online: '+mpCount()+' · 🌐 '+n+' connection'+(n>1?'s':'')):'🌐 Multiplayer connecting… (single player chal raha hai)';
 }
 function publishState(){
-  if(!mpClient||!mpConnected)return;
-  try{mpClient.publish(mpTopic+myId,JSON.stringify({
+  var live=mpLiveClients();if(!live.length)return;
+  var payload=JSON.stringify({
     id:myId,name:myName,x:+px.toFixed(2),y:+py.toFixed(2),z:+pz.toFixed(2),
     ry:+player.rotation.y.toFixed(3),moving:movingNow,score:score,team:myTeam,energy:Math.round(energy),coins:coinsGot,t:Date.now()
-  }),{qos:0});}catch(e){}
-}
-var mpBrokers=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];var mpBrokerIdx=0;
-function initMultiplayer(){
-  if(typeof mqtt==='undefined'){updateMpHud();return;}
-  try{
-    mpClient=mqtt.connect(mpBrokers[mpBrokerIdx%mpBrokers.length],{
-      clientId:'zyvira-'+myId,keepalive:30,reconnectPeriod:4000,connectTimeout:8000,
-      will:{topic:mpTopic+myId,payload:JSON.stringify({id:myId,leave:true}),qos:0,retain:false}
-    });
-  }catch(e){updateMpHud();return;}
-  mpClient.on('connect',function(){
-    mpConnected=true;updateMpHud();
-    mpClient.subscribe(mpTopic+'+');if(myTeam)subscribeTeam();
-    publishState();
-    toast('🌐 Online ho! Doston ko link bhejo, saath khelo');
   });
-  mpClient.on('message',function(topic,payload){
+  live.forEach(function(c){try{c.publish(mpTopic+myId,payload,{qos:0});}catch(e){}});
+}
+var mpBrokers=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.connectmq.com:8084/mqtt'];
+function handleMpMessage(topic,payload){
     var data;try{data=JSON.parse(payload.toString());}catch(e){return;}
     if(!data||data.id===myId)return;
+    if(myTeam&&topic===teamTopic()){
+      if(data.uid){if(mpSeenTeam[data.uid])return;mpSeenTeam[data.uid]=Date.now();}
+      if(data.kind==='chat'){logTeamChat(data.from||'Dost',data.text||'');toast('👥 '+(data.from||'Dost')+': '+(data.text||''));}
+      if(data.kind==='mission')toast('👥 '+(data.from||'Dost')+': '+(data.text||''));
+      if(data.kind==='coin'&&curMission&&curMission.type==='teamcoins'){teamCoinsShared++;updateMissionHud();}
+      return;
+    }
+    if(topic.indexOf(mpTopic)!==0)return;
     if(data.leave){removeOther(data.id);return;}
     var o=others[data.id];
     if(!o){
@@ -744,9 +742,31 @@ function initMultiplayer(){
       updateMpHud();
     }
     o.tx=data.x;o.ty=data.y;o.tz=data.z;o.try=data.ry;o.moving=!!data.moving;o.team=data.team||'';o.score=data.score||0;o.energy=data.energy==null?100:data.energy;o.coins=data.coins||0;o.lastSeen=Date.now();
+}
+function initMultiplayer(){
+  if(typeof mqtt==='undefined'){updateMpHud();return;}
+  if(mpClients.length)return;
+  var welcomed=false;
+  mpBrokers.forEach(function(url,idx){
+    var client;
+    try{
+      client=mqtt.connect(url,{
+        clientId:'zyvira-'+myId+'-'+idx,keepalive:30,reconnectPeriod:5000,connectTimeout:9000,
+        will:{topic:mpTopic+myId,payload:JSON.stringify({id:myId,leave:true}),qos:0,retain:false}
+      });
+    }catch(e){return;}
+    mpClients.push(client);
+    client.on('connect',function(){
+      client.subscribe(mpTopic+'+');if(myTeam)client.subscribe(teamTopic());
+      updateMpHud();publishState();
+      if(!welcomed){welcomed=true;toast('🌐 Online ho! Doston ko link bhejo, saath khelo');}
+    });
+    client.on('message',handleMpMessage);
+    client.on('close',updateMpHud);
+    client.on('offline',updateMpHud);
+    client.on('error',function(){updateMpHud();});
   });
-  mpClient.on('close',function(){mpConnected=false;updateMpHud();});
-  mpClient.on('error',function(){mpConnected=false;updateMpHud();if(!mpConnected){mpBrokerIdx++;try{mpClient.end(true);}catch(e){}setTimeout(initMultiplayer,1500);}});
+  updateMpHud();
 }
 function hashCode(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h;}
 function removeOther(id){
@@ -754,7 +774,7 @@ function removeOther(id){
   scene.remove(o.char.g);delete others[id];updateMpHud();
 }
 addEventListener('beforeunload',function(){
-  if(mpClient&&mpConnected){try{mpClient.publish(mpTopic+myId,JSON.stringify({id:myId,leave:true}));}catch(e){}}
+  mpLiveClients().forEach(function(c){try{c.publish(mpTopic+myId,JSON.stringify({id:myId,leave:true}));}catch(e){}});
 });
 
 // Input
@@ -818,6 +838,7 @@ function drawMinimap(){
   mm.fillStyle='#2b8a3e';mm.beginPath();mm.arc(65,65,52,0,6.29);mm.fill();
   for(var i=0;i<collectibles.length;i++){var c=collectibles[i];if(c.taken)continue;
     mm.fillStyle=c.gem?'#e599f7':'#ffd43b';mm.beginPath();mm.arc(65+c.x*0.62,65+c.z*0.62,2.4,0,6.29);mm.fill();}
+  mm.fillStyle='#ef4444';mm.strokeStyle='#fff';mm.lineWidth=1.5;mm.beginPath();mm.arc(65+58*0.62,65-42*0.62,3.6,0,6.29);mm.fill();mm.stroke();
   if(curMission&&curMission.target){mm.fillStyle='#facc15';mm.strokeStyle='#fff';mm.lineWidth=1.5;
     mm.beginPath();mm.arc(65+curMission.target[0]*0.62,65+curMission.target[1]*0.62,4,0,6.29);mm.fill();mm.stroke();}
   for(var id in others){var o=others[id];
@@ -1123,7 +1144,7 @@ function animate(){
     player.rotation.y=cur+diff*Math.min(1,dt*12);
     // Publish position ~6x/sec
     pubTimer-=dt;
-    if(pubTimer<0){pubTimer=0.16;publishState();}
+    if(pubTimer<0){pubTimer=0.22;publishState();}
   }
   // Remote players: smooth interpolation + walk animation + stale cleanup
   staleTimer-=dt;
@@ -1155,15 +1176,15 @@ function animate(){
 
 // ---------- Missions + Team Play + Day/Night/Rain ----------
 var myTeam='';
-var LANDMARKS={camp:[17,21,'🏕️ Camp'],ruins:[-30,-2,'🏛️ Khandhar (Ruins)'],waterfall:[-14,-37,'💧 Jharna (Waterfall)'],boat:[54,50,'⛵ Kashti (Boat)'],peak:[0,0,'⛰️ Sab se unchi choti']};
+var LANDMARKS={camp:[17,21,'🏕️ Camp'],ruins:[-30,-2,'🏛️ Khandhar (Ruins)'],waterfall:[-14,-37,'💧 Jharna (Waterfall)'],boat:[54,50,'⛵ Kashti (Boat)'],peak:[0,0,'⛰️ Sab se unchi choti'],lighthouse:[58,-42,'🗼 Lighthouse (Roshni Minar)']};
 (function(){var best=-1;for(var gx=-60;gx<=60;gx+=3)for(var gz=-60;gz<=60;gz+=3){var hh=heightAt(gx,gz);if(hh>best){best=hh;LANDMARKS.peak=[gx,gz,'⛰️ Sab se unchi choti'];}}})();
 var FISH_SPOTS=[[-20,-46],[-38,-64],[62,30],[-62,28],[30,68]];
 FISH_SPOTS.forEach(function(f){
   var ring=new THREE.Mesh(new THREE.RingGeometry(1.1,1.45,22),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:0.75,side:THREE.DoubleSide}));
   ring.rotation.x=-Math.PI/2;ring.position.set(f[0],Math.max(0.55,heightAt(f[0],f[1])+0.35),f[1]);scene.add(ring);f.push(ring);
 });
-var signTexts=['🏕️ Camp','🏛️ Ruins →','💧 Waterfall','⛵ Boat'];
-[[15,24,0.6],[-24,3,2.2],[-10,-30,0.4],[46,44,-0.8]].forEach(function(sg,i){
+var signTexts=['🏕️ Camp','🏛️ Ruins →','💧 Waterfall','⛵ Boat','🗼 Lighthouse →'];
+[[15,24,0.6],[-24,3,2.2],[-10,-30,0.4],[46,44,-0.8],[45,-31,-0.7]].forEach(function(sg,i){
   var cv=document.createElement('canvas');cv.width=256;cv.height=64;var cx3=cv.getContext('2d');
   cx3.fillStyle='#5b3a1a';cx3.fillRect(0,0,256,64);cx3.fillStyle='#fff';cx3.font='bold 30px Arial';cx3.textAlign='center';cx3.fillText(signTexts[i],128,42);
   var sign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,0.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));
@@ -1171,6 +1192,84 @@ var signTexts=['🏕️ Camp','🏛️ Ruins →','💧 Waterfall','⛵ Boat'];
   var post=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,1.9,6),trunkMat);
   post.position.set(sg[0],heightAt(sg[0],sg[1])+0.95,sg[1]);scene.add(post);
 });
+
+// ---------- v6: Lighthouse landmark + stars/moon ----------
+var lhBeam=null,lhLamp=null,lhBeamMat=null,starMat=null,moonMat=null,moonGlowMat=null;
+(function(){
+  var lx=58,lz=-42,ly=Math.max(0.35,heightAt(lx,lz));
+  var g=new THREE.Group();g.position.set(lx,ly,lz);
+  var shadowOn=(gfxQ==='high'||gfxQ==='ultra');
+  var white=new THREE.MeshStandardMaterial({color:0xf8fafc,roughness:0.75});
+  var red=new THREE.MeshStandardMaterial({color:0xdc2626,roughness:0.75});
+  var dark=new THREE.MeshStandardMaterial({color:0x334155,roughness:0.9});
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(3.6,4.1,1.3,10),new THREE.MeshStandardMaterial({color:0x78716c,roughness:1}));
+  base.position.y=0.55;base.receiveShadow=true;g.add(base);
+  for(var i=0;i<5;i++){
+    var seg=new THREE.Mesh(new THREE.CylinderGeometry(2.28-i*0.22,2.5-i*0.22,2.6,12),i%2?white:red);
+    seg.position.y=1.2+i*2.6+1.3;seg.castShadow=shadowOn;seg.receiveShadow=true;g.add(seg);
+  }
+  var gallery=new THREE.Mesh(new THREE.CylinderGeometry(2.15,2.15,0.4,12),dark);
+  gallery.position.y=14.4;gallery.castShadow=shadowOn;g.add(gallery);
+  var lampGlass=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,1.8,10),
+    new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:0.92}));
+  lampGlass.position.y=15.5;g.add(lampGlass);
+  var roof=new THREE.Mesh(new THREE.ConeGeometry(2.0,1.8,10),red);
+  roof.position.y=17.3;roof.castShadow=shadowOn;g.add(roof);
+  var door=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.1,0.18),dark);
+  door.position.set(0,2.2,2.42);g.add(door);
+  var winMat=new THREE.MeshBasicMaterial({color:0xffd97a});
+  [5.2,8.4,11.6].forEach(function(wy,wi){
+    var win=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.8,0.14),winMat);
+    var wr=2.5-(wy/13)*1.1,wa=wi*2.1;
+    win.position.set(Math.sin(wa)*wr,wy,Math.cos(wa)*wr);win.rotation.y=wa;g.add(win);
+  });
+  lhLamp=new THREE.PointLight(0xffdf8a,0.3,65,1.6);lhLamp.position.y=15.5;g.add(lhLamp);
+  lhBeamMat=new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:0.05,
+    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
+  lhBeam=new THREE.Group();lhBeam.position.y=15.5;
+  [Math.PI/2,-Math.PI/2].forEach(function(rz){
+    var coneGeo=new THREE.ConeGeometry(3.4,36,12,1,true);coneGeo.translate(0,-18,0);
+    var cone=new THREE.Mesh(coneGeo,lhBeamMat);cone.rotation.z=rz;lhBeam.add(cone);
+  });
+  g.add(lhBeam);
+  // rocks around the base
+  for(var r=0;r<6;r++){
+    var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.7,1.5),0),
+      new THREE.MeshStandardMaterial({color:0x8d8d8d,roughness:1}));
+    var ra=r/6*6.28+rand(-0.3,0.3),rd=rand(4.6,6.4);
+    rock.position.set(Math.sin(ra)*rd,0.25,Math.cos(ra)*rd);
+    rock.rotation.set(rand(0,3),rand(0,3),rand(0,3));rock.castShadow=shadowOn;g.add(rock);
+  }
+  scene.add(g);
+  // Stars (visible at night) + moon
+  var nStars=Math.round(650*Q.decor),sArr=new Float32Array(nStars*3);
+  for(var si=0;si<nStars;si++){
+    var th=rand(0,6.283),ph=Math.acos(rand(0.08,1));
+    sArr[si*3]=390*Math.sin(ph)*Math.cos(th);
+    sArr[si*3+1]=390*Math.cos(ph);
+    sArr[si*3+2]=390*Math.sin(ph)*Math.sin(th);
+  }
+  var sGeo=new THREE.BufferGeometry();sGeo.setAttribute('position',new THREE.BufferAttribute(sArr,3));
+  starMat=new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false});
+  scene.add(new THREE.Points(sGeo,starMat));
+  moonMat=new THREE.MeshBasicMaterial({color:0xf8fafc,transparent:true,opacity:0,fog:false});
+  var moon=new THREE.Mesh(new THREE.SphereGeometry(12,18,18),moonMat);
+  moon.position.set(-215,170,-150);scene.add(moon);
+  moonGlowMat=new THREE.MeshBasicMaterial({color:0xe0e7ff,transparent:true,opacity:0,fog:false});
+  var moonGlow=new THREE.Mesh(new THREE.SphereGeometry(19,18,18),moonGlowMat);
+  moonGlow.position.copy(moon.position);scene.add(moonGlow);
+})();
+function updateV6(dt,time){
+  var dm=(typeof dayMode==='number')?dayMode:0;
+  if(lhBeam)lhBeam.rotation.y+=dt*0.55;
+  var beamT=dm===2?0.30:(dm===1?0.16:0.045);
+  if(lhBeamMat)lhBeamMat.opacity+=(beamT-lhBeamMat.opacity)*Math.min(1,dt*2);
+  if(lhLamp)lhLamp.intensity+=(((dm===2)?2.3:(dm===1)?1.1:0.3)-lhLamp.intensity)*Math.min(1,dt*2);
+  var starT=dm===2?0.95:(dm===1?0.22:0);
+  if(starMat)starMat.opacity+=(starT-starMat.opacity)*Math.min(1,dt*1.5);
+  if(moonMat)moonMat.opacity+=((dm===2?1:(dm===1?0.45:0))-moonMat.opacity)*Math.min(1,dt*1.5);
+  if(moonGlowMat)moonGlowMat.opacity+=((dm===2?0.28:0)-moonGlowMat.opacity)*Math.min(1,dt*1.5);
+}
 var MISSIONS=[
  {id:'coins10',icon:'🪙',title:'10 Coins Collect Karo',desc:'Island par ghoom kar 10 coins uthao',goal:10,reward:50,type:'coins'},
  {id:'waterfall',icon:'💧',title:'Jharna Dekho',desc:'Waterfall tak jao',goal:1,reward:60,type:'goto',target:LANDMARKS.waterfall},
@@ -1181,7 +1280,9 @@ var MISSIONS=[
  {id:'treasure',icon:'💰',title:'Khazana Dhoondo',desc:'Khandhar (ruins) mein chhupa khazana kholo',goal:1,reward:150,type:'treasure',target:LANDMARKS.ruins},
  {id:'landmarks',icon:'🗺️',title:'4 Jagah Explore Karo',desc:'Camp, Ruins, Waterfall aur Boat — chaaron jao',goal:4,reward:150,type:'landmarks'},
  {id:'race',icon:'⛵',title:'Kashti Tak Race',desc:'90 second ke andar kashti (boat) tak pohncho — Shift se daudo!',goal:1,reward:180,type:'race',target:LANDMARKS.boat,time:90},
- {id:'team20',icon:'👥',title:'Team Mission: 20 Coins',desc:'Team ke saath mil kar kul 20 coins collect karo (akelay bhi ho sakta hai)',goal:20,reward:200,type:'teamcoins'}
+ {id:'team20',icon:'👥',title:'Team Mission: 20 Coins',desc:'Team ke saath mil kar kul 20 coins collect karo (akelay bhi ho sakta hai)',goal:20,reward:200,type:'teamcoins'},
+ {id:'lighthouse',icon:'🗼',title:'Lighthouse Tak Jao',desc:'Samandar kinare naye Lighthouse (roshni minar) tak jao',goal:1,reward:160,type:'goto',target:LANDMARKS.lighthouse},
+ {id:'nightlight',icon:'🌙',title:'Raat Mein Lighthouse',desc:'🌙 button se raat karo, phir Lighthouse ki ghoomti roshni dekho',goal:1,reward:220,type:'nightlight',target:LANDMARKS.lighthouse}
 ];
 var mSave={done:{},xp:0,repeat:0};
 try{var _ms=JSON.parse(localStorage.getItem('zyvira_island_missions')||'null');if(_ms&&_ms.done)mSave=_ms;}catch(e){}
@@ -1200,7 +1301,7 @@ function startMissions(){
   curMission=null;
   for(var i=0;i<MISSIONS.length;i++)if(!mSave.done[MISSIONS[i].id]){curMission=MISSIONS[i];break;}
   if(!curMission){ // repeatable daily-style
-    var pool=[MISSIONS[0],MISSIONS[3],MISSIONS[2],MISSIONS[9]];
+    var pool=[MISSIONS[0],MISSIONS[3],MISSIONS[2],MISSIONS[9],MISSIONS[10]];
     curMission=JSON.parse(JSON.stringify(pool[mSave.repeat%pool.length]));
     curMission.id='repeat'+mSave.repeat;curMission.title='🔁 Roz ka Mission: '+curMission.title;curMission.repeat=true;
   }
@@ -1259,11 +1360,13 @@ var lmKeys=['camp','ruins','waterfall','boat'];
 function updateMissions(dt,time){
   // fishing rings pulse
   FISH_SPOTS.forEach(function(f,i){if(f[2]){f[2].material.opacity=0.5+Math.sin(time*3+i)*0.3;f[2].scale.setScalar(1+Math.sin(time*2.4+i)*0.12);}});
+  updateV6(dt,time);
   if(!playing||!mStarted)return;
   if(actionQueued){actionQueued=false;doAction();}
   var m=curMission;if(!m)return;
   var dist2=function(t){var dx=px-t[0],dz=pz-t[1];return dx*dx+dz*dz;};
   if(m.type==='goto'&&dist2(m.target)<30)mProg=1;
+  if(m.type==='nightlight'&&dist2(m.target)<36){if(dayMode===2)mProg=1;else if(!mVisited.hint){mVisited.hint=true;toast('🌙 Lighthouse par ho! Ab 🌙 button dabaa kar RAAT karo');}}
   if(m.type==='treasure'&&chest&&chest.taken)mProg=1;
   if(m.type==='landmarks'){lmKeys.forEach(function(k){if(!mVisited[k]&&dist2(LANDMARKS[k])<64){mVisited[k]=true;mProg++;toast(LANDMARKS[k][2]+' explore ho gaya! '+mProg+'/4');}});}
   if(m.type==='race'){mTimer-=dt;if(dist2(m.target)<49)mProg=1;
@@ -1284,11 +1387,12 @@ function updateMissions(dt,time){
 }
 // ---------- Team ----------
 function teamTopic(){return 'zyvira-island-v2/team/'+myTeam;}
-function subscribeTeam(){if(mpClient&&mpConnected&&myTeam)mpClient.subscribe(teamTopic());}
+function subscribeTeam(){if(myTeam)mpLiveClients().forEach(function(c){c.subscribe(teamTopic());});}
 function sendTeamMsg(obj){
-  if(!myTeam||!mpClient||!mpConnected)return;
-  obj.from=myName;obj.id=myId;obj.t=Date.now();
-  try{mpClient.publish(teamTopic(),JSON.stringify(obj),{qos:0});}catch(e){}
+  if(!myTeam||!mpLiveClients().length)return;
+  obj.from=myName;obj.id=myId;obj.t=Date.now();obj.uid=myId+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+  var payload=JSON.stringify(obj);
+  mpLiveClients().forEach(function(c){try{c.publish(teamTopic(),payload,{qos:0});}catch(e){}});
 }
 function teamMembers(){
   var list=[{name:myName,score:score,energy:Math.round(energy),me:true}];
@@ -1307,7 +1411,7 @@ function updateTeamHud(){
 }
 function setTeam(code){
   var old=myTeam;myTeam=code||'';
-  if(mpClient&&mpConnected){if(old)mpClient.unsubscribe('zyvira-island-v2/team/'+old);subscribeTeam();}
+  mpLiveClients().forEach(function(c){if(old)c.unsubscribe('zyvira-island-v2/team/'+old);});subscribeTeam();
   updateTeamHud();publishState();
   if(myTeam){toast('👥 Team '+myTeam+' join ho gayi!');sendTeamMsg({kind:'chat',text:'👋 Main team mein aa gaya!'});}
 }
@@ -1334,26 +1438,7 @@ document.getElementById('joinTeamBtn').onclick=function(){
   var c=document.getElementById('teamCodeInput2').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(c.length!==4){toast('👥 4-letter code likho');return;}setTeam(c);};
 document.getElementById('leaveTeamBtn').onclick=function(){setTeam('');toast('👥 Team chhor di');};
-// team messages arrive on same MQTT client
-var _origInitMP=initMultiplayer;
-initMultiplayer=function(){
-  _origInitMP();
-  var tries=0;
-  var iv=setInterval(function(){
-    tries++;
-    if(mpClient){clearInterval(iv);
-      mpClient.on('message',function(topic,payload){
-        if(!myTeam||topic!==teamTopic())return;
-        var d;try{d=JSON.parse(payload.toString());}catch(e){return;}
-        if(!d||d.id===myId)return;
-        if(d.kind==='chat'){logTeamChat(d.from||'Dost',d.text||'');toast('👥 '+(d.from||'Dost')+': '+(d.text||''));}
-        if(d.kind==='mission')toast('👥 '+(d.from||'Dost')+': '+(d.text||''));
-        if(d.kind==='coin'&&curMission&&curMission.type==='teamcoins'){teamCoinsShared++;updateMissionHud();}
-      });
-    }
-    if(tries>40)clearInterval(iv);
-  },300);
-};
+// team messages handled in handleMpMessage (all brokers, deduped by uid)
 // announce coin collects to team (poll coinsGot)
 var _lastCoins=0;
 setInterval(function(){
