@@ -425,10 +425,11 @@ function publishState(){
     ry:+player.rotation.y.toFixed(3),moving:movingNow,score:score,t:Date.now()
   }),{qos:0});}catch(e){}
 }
+var mpBrokers=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];var mpBrokerIdx=0;
 function initMultiplayer(){
   if(typeof mqtt==='undefined'){updateMpHud();return;}
   try{
-    mpClient=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{
+    mpClient=mqtt.connect(mpBrokers[mpBrokerIdx%mpBrokers.length],{
       clientId:'zyvira-'+myId,keepalive:30,reconnectPeriod:4000,connectTimeout:8000,
       will:{topic:mpTopic+myId,payload:JSON.stringify({id:myId,leave:true}),qos:0,retain:false}
     });
@@ -457,7 +458,7 @@ function initMultiplayer(){
     o.tx=data.x;o.ty=data.y;o.tz=data.z;o.try=data.ry;o.moving=!!data.moving;o.lastSeen=Date.now();
   });
   mpClient.on('close',function(){mpConnected=false;updateMpHud();});
-  mpClient.on('error',function(){mpConnected=false;updateMpHud();});
+  mpClient.on('error',function(){mpConnected=false;updateMpHud();if(!mpConnected){mpBrokerIdx++;try{mpClient.end(true);}catch(e){}setTimeout(initMultiplayer,1500);}});
 }
 function hashCode(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h;}
 function removeOther(id){
