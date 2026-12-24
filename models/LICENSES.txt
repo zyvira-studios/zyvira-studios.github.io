@@ -28,3 +28,12 @@ mushroom.glb    Mushroom                Quaternius  CC0 1.0  https://poly.pizza/
 flower.glb      Flowers                 Quaternius  CC0 1.0  https://poly.pizza/m/NBUxHir6FJ
 bush.glb        Bush                    Quaternius  CC0 1.0  https://poly.pizza/m/ooG6CkLyE8
 pine.glb        Pine                    Quaternius  CC0 1.0  https://poly.pizza/m/igSu0cPoBz
+
+Added 2026-12-24 v8 trees (3DAssets.dev "Dense Temperate Forest Flora" pack, CC0 1.0 Universal, https://3dassets.dev/packs/dense-temperate-forest-flora):
+oak.glb     Oak Tree Mature       https://3dassets.dev/assets/dense-temperate-forest-flora-oak-mature-7bc940c3
+birch.glb   Silver Birch Mature   https://3dassets.dev/assets/dense-temperate-forest-flora-birch-mature-4b795c7d
+willow.glb  Willow Mature         https://3dassets.dev/assets/dense-temperate-forest-flora-willow-mature-0548d882
+cherry.glb  Wild Cherry Mature    https://3dassets.dev/assets/dense-temperate-forest-flora-cherry-mature-12eb4b2e
+spruce.glb  Norway Spruce Mature  https://3dassets.dev/assets/dense-temperate-forest-flora-spruce-mature-7726aba9
+maple.glb   Sycamore Maple Mature https://3dassets.dev/assets/dense-temperate-forest-flora-sycamore-mature-d1efbf0b
+(Note: oak/cherry/maple bark texture converted WebP->JPEG for three.js r128 compatibility; geometry unchanged.)
