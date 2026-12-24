@@ -18,6 +18,21 @@ canvas{display:block}
 #health{height:100%;width:100%;background:linear-gradient(90deg,#e8262d,#ff7a59);transition:width .18s}
 #healthTxt{position:absolute;left:16px;bottom:33px;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000}
 #kills{position:absolute;top:64px;left:12px;font-size:15px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#mpStatus{position:absolute;top:86px;left:12px;font-size:12px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.65)}
+#mission{position:absolute;top:108px;left:12px;max-width:min(62vw,300px);background:rgba(14,22,52,.62);border:1px solid rgba(255,209,102,.65);border-radius:14px;padding:9px 12px;backdrop-filter:blur(5px)}
+#mission .mt{font-size:11px;font-weight:800;letter-spacing:.6px;color:#ffd166}
+#mission .mb{font-size:14px;font-weight:700;line-height:1.35;margin-top:2px}
+#mission .mp2{font-size:12px;opacity:.92;margin-top:2px}
+#mbarWrap{height:7px;background:rgba(0,0,0,.45);border-radius:5px;margin-top:6px;overflow:hidden}
+#mbar{height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff7eb6);transition:width .3s}
+#scoreBox{position:absolute;top:150px;right:12px;text-align:right;font-size:14px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.65);line-height:1.45}
+#teamBox{position:absolute;right:12px;bottom:58px;width:min(56vw,238px);background:rgba(14,22,52,.58);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:8px 10px;pointer-events:auto;backdrop-filter:blur(5px)}
+#teamHead{font-size:12px;font-weight:800}
+#chatLog{font-size:11.5px;line-height:1.45;max-height:66px;overflow:hidden;margin:4px 0;opacity:.95}
+#chatRow{display:flex;gap:6px}
+#chatIn{flex:1;min-width:0;padding:7px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:13px;outline:none}
+#chatBtn{padding:7px 11px;border:none;border-radius:9px;background:linear-gradient(90deg,#ff5e8a,#8b5cf6);color:#fff;font-weight:800;cursor:pointer}
+@media(pointer:coarse){#teamBox{bottom:162px;width:min(52vw,210px)}#mission{top:104px}}
 #dmgFlash{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(220,20,30,.75) 100%)}
 #hint{position:absolute;bottom:14px;right:12px;font-size:12px;text-align:right;text-shadow:0 1px 4px rgba(0,0,0,.6);opacity:.95}
 #toast{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:rgba(20,30,60,.72);padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;white-space:nowrap}
@@ -39,13 +54,17 @@ canvas{display:block}
 </style></head><body>
 <div id="game"></div>
 <div id="hud">
- <div id="topbar"><h1>🏝️ Zyvira Island — New World</h1><p id="sub">3 Islands • Phase 4: Monsters + Zombies</p></div>
+ <div id="topbar"><h1>🏝️ Zyvira Island — New World</h1><p id="sub">3 Islands • Phase 5: Missions + Team/Multiplayer</p></div>
  <canvas id="minimap" width="264" height="264"></canvas>
  <div id="toast"></div>
  <div id="kills">⚔️ Kills: 0</div>
+ <div id="mpStatus">🌐 Multiplayer: Play dabao to online hoga</div>
+ <div id="mission"><div class="mt">🎯 MISSION</div><div class="mb" id="missionTxt">Play dabao, pehla mission milega!</div><div class="mp2" id="missionProg"></div><div id="mbarWrap"><div id="mbar"></div></div></div>
+ <div id="scoreBox">⭐ Score: 0<br>🪙 Coins: 0 &nbsp;💎 0<br>🏅 Level 1</div>
+ <div id="teamBox"><div id="teamHead">👥 Team: koi nahi (solo)</div><div id="chatLog"></div><div id="chatRow"><input id="chatIn" maxlength="90" placeholder="Team chat likho…"><button id="chatBtn">➤</button></div></div>
  <div id="healthWrap"><div id="health"></div></div><div id="healthTxt">❤️ 100</div>
  <div id="energyWrap"><div id="energy"></div></div>
- <div id="hint">WASD move • Shift sprint • Space jump • F attack ⚔️<br>Mouse drag camera • Wheel zoom</div>
+ <div id="hint">WASD move • Shift sprint • Space jump • F attack ⚔️<br>Mouse drag camera • Wheel zoom • Enter = team chat</div>
 </div>
 <div id="joy"><div id="knob"></div></div>
 <button id="jumpBtn">⬆</button>
@@ -53,15 +72,17 @@ canvas{display:block}
 <div id="dmgFlash"></div>
 <div id="overlay"><div class="card">
  <h1>Zyvira Island</h1><h2>🌍 New World — Scratch Se Nayi Game</h2>
- <p>Teen islands, pahariyan, waterfall, trees, machliyan aur janwar — aur ab 🧟 zombies aur 👹 monsters bhi aa gaye hain! Woh tumhara peecha karenge, ⚔️ attack se unhein harao!</p>
+ <p>Teen islands, pahariyan, waterfall, machliyan, janwar, 🧟 zombies aur 👹 monsters — aur ab 🎯 missions, 🪙 coins aur 👥 team/multiplayer bhi! Doston ko link bhejo, ek hi team code rakho, saath khelo aur chat karo!</p>
  <input id="nameIn" maxlength="16" placeholder="Apna naam likho">
+ <input id="teamIn" maxlength="4" placeholder="Team code (4 harf, doston wala — khaali = solo)" style="text-transform:uppercase">
  <select id="gfxSel"><option value="low">Graphics: Low</option><option value="medium">Graphics: Medium</option><option value="high">Graphics: High</option><option value="ultra">Graphics: Ultra</option></select>
  <button id="playBtn">▶ PLAY</button>
- <div class="phase">Phase 4: 3 Islands • Hills • Waterfall • Trees • 🐠 Fish • 🦌 Animals • 🧟 Zombies • 👹 Monsters<br>Aane wala: Missions • Team/Multiplayer</div>
+ <div class="phase">Phase 5: 3 Islands • Hills • Waterfall • Trees • 🐠 Fish • 🦌 Animals • 🧟 Zombies • 👹 Monsters • 🎯 Missions • 👥 Team/Multiplayer<br>Aane wala: aur models, graphics/animation behtari</div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://unpkg.com/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 'use strict';
 // ---------- settings / renderer ----------
@@ -588,6 +609,7 @@ function doAttack(){
    if(heightAt(nx,nz)>.45){e.g.position.x=nx;e.g.position.z=nz;}
    drawHpBar(e.bar,e.hp/e.maxHp,e.isM?'#c084fc':'#4ade80');
    if(e.hp<=0){e.deadT=22;kills++;
+    if(e.isM){monsterKills++;addScore(80);}else{zombieKills++;addScore(30);}
     document.getElementById('kills').textContent='⚔️ Kills: '+kills;
     toast(e.isM?'👹 Monster hara diya! +1 kill':'🧟 Zombie hara diya! +1 kill');}
   }});
@@ -721,8 +743,11 @@ var coyote=0,jumpBuffer=0,swimming=false;
 var camYaw=.65,camPitch=.42,camDist=13,camDistT=13,lastCamDrag=-9;
 var camPos=null,camLook=null,playing=false,playerName='Player';
 var keys={};
-addEventListener('keydown',function(e){keys[e.code]=true;
+addEventListener('keydown',function(e){
+ if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ keys[e.code]=true;
  if(e.code==='Space'){jumpBuffer=.14;e.preventDefault();}
+ if(e.code==='Enter'&&playing){document.getElementById('chatIn').focus();e.preventDefault();}
  if(e.code==='KeyF'&&!e.repeat)doAttack();});
 addEventListener('keyup',function(e){keys[e.code]=false;});
 var dragging=false,lastX=0,lastY=0;
@@ -778,6 +803,263 @@ document.getElementById('jumpBtn').addEventListener('touchstart',function(e){
 document.getElementById('atkBtn').addEventListener('touchstart',function(e){
  e.preventDefault();doAttack();},{passive:false});
 
+
+// ---------- Phase 5: coins/gems, missions, team/multiplayer ----------
+var score=0,coinsGot=0,gemsGot=0,zombieKills=0,monsterKills=0;
+function addScore(n){score+=n;updateScoreHud();}
+function updateScoreHud(){
+ document.getElementById('scoreBox').innerHTML='⭐ Score: '+score+
+  '<br>🪙 Coins: '+coinsGot+' &nbsp;💎 '+gemsGot+
+  '<br>🏅 Level '+(Math.floor(score/500)+1);}
+var collectibles=[];
+(function makeCollectibles(){
+ var coinGeo=new THREE.CylinderGeometry(.55,.55,.14,20);
+ var coinMat=new THREE.MeshLambertMaterial({color:0xffc933,emissive:0x664d00});
+ var gemGeo=new THREE.OctahedronGeometry(.62);
+ var gemMats=[0xf72585,0x4cc9f0,0x80ed99,0xc39bff].map(function(c){
+  return new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.35});});
+ function place(gem){
+  var pts=scatterOnLand(1,1.1,10.5,true),pt=pts[0]||[0,3,20];
+  var m=new THREE.Mesh(gem?gemGeo:coinGeo,gem?gemMats[collectibles.length%4]:coinMat);
+  if(!gem)m.rotation.x=Math.PI/2;
+  m.castShadow=true;scene.add(m);
+  collectibles.push({m:m,x:pt[0],z:pt[2],baseY:pt[1]+1.15,gem:gem,taken:false,ph:rand(0,6.28)});}
+ for(var i=0;i<[18,26,36,44][Q];i++)place(false);
+ for(var j=0;j<[5,7,9,11][Q];j++)place(true);
+})();
+function updateCollectibles(dt){
+ collectibles.forEach(function(c){
+  if(c.taken)return;
+  c.m.position.set(c.x,c.baseY+Math.sin(elapsed*2.4+c.ph)*.22,c.z);
+  c.m.rotation.y+=dt*2.6;
+  if(c.gem)c.m.rotation.x=Math.sin(elapsed*1.8+c.ph)*.35;
+  if(playing&&Math.hypot(px-c.x,pz-c.z)<1.9&&Math.abs(py+1-c.baseY)<2.6){
+   c.taken=true;c.m.visible=false;
+   if(c.gem){gemsGot++;addScore(50);toast('💎 Gem mil gaya! +50 score');}
+   else{coinsGot++;addScore(10);toast('🪙 Coin! +10 score (kul '+coinsGot+')');}
+   publishTeamEvent('coin',playerName+(c.gem?' ne gem uthaya 💎':' ne coin uthaya 🪙'));
+   updateMissionHud();
+  }});}
+// mission beacon (animated pillar + ring)
+var beacon=new THREE.Group();
+(function(){var pil=new THREE.Mesh(new THREE.CylinderGeometry(1.6,2.4,26,18,1,true),
+  new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}));
+ pil.position.y=13;beacon.add(pil);
+ var ring=new THREE.Mesh(new THREE.RingGeometry(2.2,3,32),
+  new THREE.MeshBasicMaterial({color:0xffe600,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));
+ ring.rotation.x=-Math.PI/2;ring.position.y=.25;beacon.add(ring);
+ beacon.userData={pil:pil,ring:ring};beacon.visible=false;scene.add(beacon);})();
+var MISSIONS=[
+ {type:'reach',x:-2,z:4,r:7,reward:100,txt:'💧 Waterfall ke pool tak jao (peeli roshni follow karo)'},
+ {type:'coins',n:5,reward:120,txt:'🪙 5 coins jama karo (minimap par peele nishan)'},
+ {type:'zkills',n:2,reward:150,txt:'🧟 2 zombies ko harao (F / ⚔️ button se attack)'},
+ {type:'reach',x:-108,z:-78,r:17,reward:200,txt:'🌿 Green Island tak pahuncho (samandar paar, rasta bridge se)'},
+ {type:'gems',n:3,reward:220,txt:'💎 3 gems dhundo (minimap par gulaabi nishan)'},
+ {type:'mkills',n:1,reward:260,txt:'👹 1 monster ko harao (seeng wala, sambhal kar!)'},
+ {type:'reach',x:102,z:78,r:13,reward:240,txt:'🏖️ Chhota Island tak pahuncho'},
+ {type:'coins',n:12,reward:300,txt:'🪙 Aur 12 coins jama karo'},
+ {type:'kills',n:6,reward:350,txt:'⚔️ Kul 6 zombies/monsters harao'},
+ {type:'reach',x:-14,z:-11,r:9,reward:400,txt:'⛰️ Waterfall wali pahari ki choti tak charho'}];
+var missionIdx=-1,curMission=null,missionBase=0,repeatRound=0;
+function missionCount(m){
+ if(m.type==='coins')return coinsGot-missionBase;
+ if(m.type==='gems')return gemsGot-missionBase;
+ if(m.type==='zkills')return zombieKills-missionBase;
+ if(m.type==='mkills')return monsterKills-missionBase;
+ if(m.type==='kills')return kills-missionBase;
+ return 0;}
+function missionBaseFor(m){
+ if(m.type==='coins')return coinsGot;
+ if(m.type==='gems')return gemsGot;
+ if(m.type==='zkills')return zombieKills;
+ if(m.type==='mkills')return monsterKills;
+ if(m.type==='kills')return kills;
+ return 0;}
+function startMissions(){missionIdx=-1;nextMission();}
+function nextMission(){
+ missionIdx++;
+ if(missionIdx<MISSIONS.length){curMission=MISSIONS[missionIdx];}
+ else{repeatRound++;
+  curMission=(repeatRound%2===1)
+   ?{type:'coins',n:10+repeatRound*2,reward:250+repeatRound*50,txt:'🔁 Rozana Challenge '+repeatRound+': '+(10+repeatRound*2)+' coins jama karo'}
+   :{type:'kills',n:5+repeatRound,reward:300+repeatRound*50,txt:'🔁 Rozana Challenge '+repeatRound+': '+(5+repeatRound)+' zombies/monsters harao'};}
+ missionBase=missionBaseFor(curMission);
+ updateMissionHud();}
+function missionTargetPos(){
+ if(!curMission)return null;
+ if(curMission.type==='reach')return [curMission.x,curMission.z];
+ if(curMission.type==='zkills'||curMission.type==='mkills'||curMission.type==='kills'){
+  var best=null,bd=1e9;
+  enemies.forEach(function(e){if(e.deadT>0)return;
+   if(curMission.type==='zkills'&&e.isM)return;
+   if(curMission.type==='mkills'&&!e.isM)return;
+   var d=Math.hypot(e.g.position.x-px,e.g.position.z-pz);
+   if(d<bd){bd=d;best=[e.g.position.x,e.g.position.z];}});
+  return best;}
+ return null;}
+function updateMissionHud(){
+ if(!curMission)return;
+ document.getElementById('missionTxt').textContent=curMission.txt;
+ var prog='',frac=0;
+ if(curMission.type==='reach'){
+  var d=Math.round(Math.hypot(px-curMission.x,pz-curMission.z));
+  prog='📍 Fasla: '+d+'m • Inaam ⭐'+curMission.reward;
+  frac=clamp(1-d/160,0,1);
+ }else{
+  var c=Math.min(missionCount(curMission),curMission.n);
+  prog='✅ '+c+' / '+curMission.n+' • Inaam ⭐'+curMission.reward;
+  frac=curMission.n?c/curMission.n:0;}
+ document.getElementById('missionProg').textContent=prog;
+ document.getElementById('mbar').style.width=Math.round(frac*100)+'%';}
+var missionHudT=0;
+function updateMissions(dt){
+ var mt=missionTargetPos();
+ if(mt&&playing){beacon.visible=true;
+  beacon.position.set(mt[0],heightAt(mt[0],mt[1]),mt[1]);
+  beacon.userData.pil.material.opacity=.22+Math.sin(elapsed*3.2)*.1;
+  var s=1+Math.sin(elapsed*3.2)*.14;beacon.userData.ring.scale.set(s,s,1);
+ }else beacon.visible=false;
+ if(!playing||!curMission)return;
+ missionHudT-=dt;if(missionHudT<0){missionHudT=.4;updateMissionHud();}
+ var done=false;
+ if(curMission.type==='reach')
+  done=Math.hypot(px-curMission.x,pz-curMission.z)<curMission.r;
+ else done=missionCount(curMission)>=curMission.n;
+ if(done){
+  addScore(curMission.reward);
+  toast('🎉 Mission mukammal! +⭐'+curMission.reward+' — agla mission aa gaya');
+  publishTeamEvent('mission','🎯 '+playerName+' ne mission mukammal kiya! (+⭐'+curMission.reward+')');
+  nextMission();}}
+// ---------- team / multiplayer (free public MQTT, no signup) ----------
+var myId='p'+Math.random().toString(36).slice(2,10),myTeam='';
+var others={},mpClients=[],mpTopic='zyvira-island-new/players/',mpSeen={};
+var mpBrokers=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.connectmq.com:8084/mqtt'];
+function teamTopic(){return 'zyvira-island-new/team/'+myTeam;}
+function mpLive(){return mpClients.filter(function(c){return c&&c.connected;});}
+function teamMembers(){var n=myTeam?1:0;
+ for(var id in others)if(myTeam&&others[id].team===myTeam)n++;return n;}
+function teamScore(){var t=score;
+ for(var id in others)if(myTeam&&others[id].team===myTeam)t+=others[id].score||0;return t;}
+function updateTeamHud(){
+ var head=document.getElementById('teamHead');
+ head.textContent=myTeam
+  ?('👥 Team '+myTeam+' • '+teamMembers()+' online • Team ⭐'+teamScore())
+  :'👥 Team: koi nahi (solo) — doston ke saath ek code rakho';
+ var live=mpLive().length,total=1+Object.keys(others).length;
+ document.getElementById('mpStatus').textContent=live
+  ?('👥 Players online: '+total+' • 🌐 '+live+' connection'+(live>1?'s':''))
+  :'🌐 Multiplayer connecting… (single player chal raha hai)';}
+function logChat(from,text){
+ var log=document.getElementById('chatLog');
+ var div=document.createElement('div');
+ div.textContent=from+': '+text;log.appendChild(div);
+ while(log.children.length>4)log.removeChild(log.firstChild);}
+function publishTeamEvent(kind,text){
+ if(!myTeam)return;
+ var payload=JSON.stringify({id:myId,uid:myId+Date.now()+Math.random().toString(36).slice(2,6),
+  kind:kind,from:playerName,text:text});
+ mpLive().forEach(function(c){try{c.publish(teamTopic(),payload,{qos:0});}catch(e){}});}
+function sendChat(){
+ var inp=document.getElementById('chatIn'),text=inp.value.trim();if(!text)return;
+ inp.value='';logChat(playerName,text);
+ if(myTeam)publishTeamEvent('chat',text);
+ else toast('👥 Team code nahi hai — chat sirf team ko jati hai');}
+document.getElementById('chatBtn').addEventListener('click',sendChat);
+document.getElementById('chatIn').addEventListener('keydown',function(e){
+ if(e.code==='Enter'){sendChat();e.preventDefault();}
+ e.stopPropagation();});
+var remoteCols=[0xff5e8a,0x0ea5e9,0x37e08b,0xffd166,0xc39bff,0xff8c42];
+function hashCode(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h;}
+function buildRemote(color){
+ var g=new THREE.Group();
+ var skin=new THREE.MeshLambertMaterial({color:0xe8b08a}),
+     shirt=new THREE.MeshLambertMaterial({color:color}),
+     pants=new THREE.MeshLambertMaterial({color:0x2b3a67});
+ var legL=limb(.24,.85,.26,pants);legL.position.set(-.16,.85,0);g.add(legL);
+ var legR=limb(.24,.85,.26,pants);legR.position.set(.16,.85,0);g.add(legR);
+ var torso=new THREE.Mesh(new THREE.BoxGeometry(.62,.78,.34),shirt);
+ torso.position.y=1.24;torso.castShadow=true;g.add(torso);
+ var armL=limb(.19,.72,.21,shirt);armL.position.set(-.42,1.54,0);g.add(armL);
+ var armR=limb(.19,.72,.21,shirt);armR.position.set(.42,1.54,0);g.add(armR);
+ var head=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),skin);
+ head.position.y=1.92;head.castShadow=true;g.add(head);
+ var ring=new THREE.Mesh(new THREE.RingGeometry(.8,1,26),
+  new THREE.MeshBasicMaterial({color:0x22c55e,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+ ring.rotation.x=-Math.PI/2;ring.position.y=.14;g.add(ring);
+ g.userData={legL:legL,legR:legR,armL:armL,armR:armR,ring:ring};
+ return g;}
+function removeOther(id){var o=others[id];if(!o)return;
+ scene.remove(o.g);delete others[id];updateTeamHud();}
+function handleMpMessage(topic,payload){
+ var data;try{data=JSON.parse(payload.toString());}catch(e){return;}
+ if(!data||data.id===myId)return;
+ if(myTeam&&topic===teamTopic()){
+  if(data.uid){if(mpSeen[data.uid])return;mpSeen[data.uid]=Date.now();}
+  if(data.kind==='chat'){logChat(data.from||'Dost',data.text||'');
+   toast('👥 '+(data.from||'Dost')+': '+(data.text||''));}
+  else if(data.text)toast(data.text);
+  return;}
+ if(topic.indexOf(mpTopic)!==0)return;
+ if(data.leave){removeOther(data.id);return;}
+ var o=others[data.id];
+ if(!o){
+  var g=buildRemote(remoteCols[Math.abs(hashCode(data.id))%remoteCols.length]);
+  var label=nameSprite('👤 '+String(data.name||'Player').slice(0,16));
+  label.position.y=2.75;g.add(label);
+  g.position.set(data.x||0,data.y||0,data.z||0);scene.add(g);
+  o=others[data.id]={g:g,tx:data.x||0,ty:data.y||0,tz:data.z||0,try:data.ry||0,
+   moving:false,team:data.team||'',score:data.score||0,name:data.name||'Player',
+   lastSeen:Date.now(),walkPh:rand(0,6.28)};
+  toast('👋 '+o.name+' island par aaya!');}
+ o.tx=data.x;o.ty=data.y;o.tz=data.z;o.try=data.ry;o.moving=!!data.moving;
+ o.team=data.team||'';o.score=data.score||0;o.lastSeen=Date.now();
+ updateTeamHud();}
+function publishState(){
+ var live=mpLive();if(!live.length||!playing)return;
+ var payload=JSON.stringify({id:myId,name:playerName,x:+px.toFixed(2),y:+py.toFixed(2),
+  z:+pz.toFixed(2),ry:+player.rotation.y.toFixed(3),moving:movingNow,
+  score:score,team:myTeam,t:Date.now()});
+ live.forEach(function(c){try{c.publish(mpTopic+myId,payload,{qos:0});}catch(e){}});}
+function initMultiplayer(){
+ if(typeof mqtt==='undefined'){updateTeamHud();return;}
+ if(mpClients.length)return;
+ var welcomed=false;
+ mpBrokers.forEach(function(url,idx){
+  var client;
+  try{client=mqtt.connect(url,{clientId:'zyvira-new-'+myId+'-'+idx,keepalive:30,
+   reconnectPeriod:5000,connectTimeout:9000,
+   will:{topic:mpTopic+myId,payload:JSON.stringify({id:myId,leave:true}),qos:0,retain:false}});}
+  catch(e){return;}
+  mpClients.push(client);
+  client.on('connect',function(){
+   client.subscribe(mpTopic+'+');if(myTeam)client.subscribe(teamTopic());
+   updateTeamHud();publishState();
+   if(!welcomed){welcomed=true;toast('🌐 Online ho! Doston ko link bhejo, saath khelo 👥');}});
+  client.on('message',handleMpMessage);
+  client.on('close',updateTeamHud);
+  client.on('offline',updateTeamHud);
+  client.on('error',function(){updateTeamHud();});});
+ updateTeamHud();}
+addEventListener('beforeunload',function(){
+ mpLive().forEach(function(c){try{c.publish(mpTopic+myId,JSON.stringify({id:myId,leave:true}));}catch(e){}});});
+var mpPubT=0,mpHudT=0;
+function updateMultiplayer(dt){
+ mpPubT-=dt;if(mpPubT<0){mpPubT=.16;publishState();}
+ mpHudT-=dt;if(mpHudT<0){mpHudT=1.2;updateTeamHud();
+  var now=Date.now();
+  for(var id in others)if(now-others[id].lastSeen>9000)removeOther(id);}
+ for(var oid in others){var o=others[oid],p=o.g.position;
+  var b=1-Math.exp(-dt*9);
+  p.x+=(o.tx-p.x)*b;p.y+=(o.ty-p.y)*b;p.z+=(o.tz-p.z)*b;
+  var cur=o.g.rotation.y,diff=((o.try-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
+  o.g.rotation.y=cur+diff*b;
+  if(o.moving)o.walkPh+=dt*9;
+  var sw=o.moving?Math.sin(o.walkPh)*.65:Math.sin(elapsed*1.6+o.walkPh)*.05;
+  var u=o.g.userData;
+  u.legL.rotation.x=sw;u.legR.rotation.x=-sw;
+  u.armL.rotation.x=-sw*.85;u.armR.rotation.x=sw*.85;
+  u.ring.material.opacity=(myTeam&&o.team===myTeam)?.75+Math.sin(elapsed*4)*.2:0;}}
+
 // ---------- HUD / overlay / minimap ----------
 var toastTimer=null;
 function toast(msg){var el=document.getElementById('toast');el.textContent=msg;el.style.opacity=1;
@@ -786,10 +1068,13 @@ document.getElementById('gfxSel').addEventListener('change',function(e){
  localStorage.setItem('zyvira_gfx',e.target.value);toast('Graphics save ho gaya — reload par lagega');});
 document.getElementById('playBtn').addEventListener('click',function(){
  playerName=(document.getElementById('nameIn').value||'Player').trim()||'Player';
+ var tc=(document.getElementById('teamIn').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+ myTeam=tc.length===4?tc:'';
  localStorage.setItem('zyvira_gfx',document.getElementById('gfxSel').value);
  document.getElementById('overlay').style.display='none';playing=true;
- document.getElementById('sub').textContent=playerName+' • 3 Islands • Phase 4';
- toast('🏝️ Khush Aamdeed '+playerName+'! Zombies se bachna — F dabaa kar attack karo ⚔️');});
+ document.getElementById('sub').textContent=playerName+' • 3 Islands • Phase 5'+(myTeam?' • Team '+myTeam:'');
+ startMissions();updateTeamHud();initMultiplayer();
+ toast('🏝️ Khush Aamdeed '+playerName+'! Pehla mission upar left mein hai 🎯');});
 var mm=document.getElementById('minimap').getContext('2d');
 function drawMinimap(){
  mm.clearRect(0,0,264,264);
@@ -801,6 +1086,16 @@ function drawMinimap(){
  ISLANDS.forEach(function(I){mm.beginPath();
   mm.fillStyle='#e8d29a';mm.arc(mx(I.x),mz(I.z),I.r*.62,0,6.3);mm.fill();
   mm.beginPath();mm.fillStyle='#2f7d26';mm.arc(mx(I.x),mz(I.z),I.r*.5,0,6.3);mm.fill();});
+ collectibles.forEach(function(c){if(c.taken)return;
+  mm.beginPath();mm.fillStyle=c.gem?'#f0abfc':'#ffd43b';
+  mm.arc(mx(c.x),mz(c.z),c.gem?3.4:2.6,0,6.3);mm.fill();});
+ var mt=missionTargetPos();
+ if(mt){mm.beginPath();mm.fillStyle='#ffe600';mm.strokeStyle='#fff';mm.lineWidth=2;
+  var pr=6+Math.sin(elapsed*6)*1.8;mm.arc(mx(mt[0]),mz(mt[1]),pr,0,6.3);mm.fill();mm.stroke();}
+ for(var oid in others){var oo=others[oid];
+  mm.beginPath();mm.fillStyle=(myTeam&&oo.team===myTeam)?'#22c55e':'#ec4899';
+  mm.strokeStyle='#fff';mm.lineWidth=2;
+  mm.arc(mx(oo.g.position.x),mz(oo.g.position.z),5.5,0,6.3);mm.fill();mm.stroke();}
  enemies.forEach(function(e){if(e.deadT>0)return;
   mm.beginPath();mm.fillStyle=e.state==='chase'?'#ff2222':'rgba(255,90,60,.75)';
   var rr=e.state==='chase'?5+Math.sin(elapsed*7)*1.6:4;
@@ -830,6 +1125,7 @@ function animate(){
   var flap=Math.sin(elapsed*9+u.ph)*.65;u.w1.rotation.z=flap;u.w2.rotation.z=-flap;});
 
  updateFish(dt);updateAnimals(dt);updateButterflies(dt);updateEnemies(dt);
+ updateCollectibles(dt);updateMissions(dt);updateMultiplayer(dt);
  if(playing){
   var ix=0,iz=0;
   if(keys.KeyW||keys.ArrowUp)iz-=1;if(keys.KeyS||keys.ArrowDown)iz+=1;
