@@ -69,7 +69,7 @@
 <div class="quickRow" id="quickRow"></div>
 <div id="teamChatLog"></div>
 <div style="text-align:center;margin-top:12px"><button class="pBtn" id="teamClose">Band Karo</button></div></div></div>
-<div class="hud" id="hint">WASD / Arrows: move &nbsp;•&nbsp; Shift: run &nbsp;•&nbsp; Space: jump &nbsp;•&nbsp; Mouse drag: camera</div>
+<div class="hud" id="hint">WASD / Arrows: move &nbsp;•&nbsp; Shift: run &nbsp;•&nbsp; Space: jump &nbsp;•&nbsp; Mouse drag: camera • Wheel: zoom</div>
 <div id="joy"><div id="stick"></div></div><button id="jumpBtn">JUMP</button>
 <div id="overlay"><h1>🏝️ Zyvira <span>Island</span></h1>
 <p><b>Multiplayer</b> open world jungle island by <b>Zyvira Studios</b>. Doston ke saath online ghoomo, janwar aur machliyan dekho, coins aur gems collect karo, aur jungle ke purane khandhar (ruins) mein chhupa khazana dhoondo!</p>
@@ -77,7 +77,7 @@
 <input id="teamCodeInput" maxlength="4" placeholder="TEAM" style="margin-bottom:14px" title="Team code (optional) — doston ke saath khelo">
 <p style="font-size:12px;opacity:.85;margin:-6px 0 12px">👥 Team code likho ya khali chhoro — game mein 📜 missions aur 👥 team button bhi hain</p>
 <button id="playBtn">▶ Play Online</button>
-<p style="font-size:13px;opacity:.95;margin-top:12px">🆕 <b>v6:</b> 🗼 Lighthouse (roshni minar) + ghoomti roshni, raat ko sitaaray aur chaand, 2 naye missions!</p>
+<p style="font-size:13px;opacity:.95;margin-top:12px">🆕 <b>v7:</b> 🎮 Controls fix (smooth camera + joystick), 🦊 lomri, 🐺 bheriya, 🐰 khargosh, jhonpriyan, pul aur bohat naye free 3D models!</p>
 <p style="font-size:13px;opacity:.85;margin-top:14px">PC: WASD + mouse drag &nbsp;•&nbsp; Mobile: joystick + JUMP button</p><p style="font-size:11px;opacity:.6;margin-top:8px">3D models: Quaternius (CC0) via Poly Pizza</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -777,47 +777,85 @@ addEventListener('beforeunload',function(){
   mpLiveClients().forEach(function(c){try{c.publish(mpTopic+myId,JSON.stringify({id:myId,leave:true}));}catch(e){}});
 });
 
-// Input
+// Input — smooth open-world controls (camera-relative, analog, damped)
 var keys={},playing=false,score=0,coinsGot=0,energy=100,movingNow=false;
+var velX=0,velZ=0,curSpeed=0,sprinting=false,coyote=0,jumpBuffer=0,grounded=true;
 addEventListener('keydown',function(e){
   if(e.target&&(e.target.id==='nameInput'||e.target.id==='teamCodeInput'||e.target.id==='teamCodeInput2'))return;
-  keys[e.code]=true;if(e.code==='Space')e.preventDefault();
+  if(e.code==='Space'&&!keys.Space)jumpBuffer=0.15;
+  keys[e.code]=true;if(e.code==='Space'||e.code.indexOf('Arrow')===0)e.preventDefault();
 });
-addEventListener('keyup',function(e){keys[e.code]=false;});
-var camYaw=Math.PI,camPitch=0.32,dragging=false,lastX=0,lastY=0;
+addEventListener('keyup',function(e){keys[e.code]=false;
+  if(e.code==='Space'&&vy>3.5)vy*=0.55; // variable jump height
+});
+addEventListener('blur',function(){keys={};joyX=0;joyY=0;joyId=null;camTouches={};resetStick();});
+var camYaw=Math.PI,camPitch=0.34,camDist=11.5,camDistT=11.5,dragging=false,lastX=0,lastY=0,lastCamDrag=-9;
+var camPos=null,camLook=null;
 renderer.domElement.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'){dragging=true;lastX=e.clientX;lastY=e.clientY;}});
 addEventListener('pointerup',function(){dragging=false;});
 addEventListener('pointermove',function(e){
-  if(dragging){camYaw-=(e.clientX-lastX)*0.005;camPitch=Math.max(0.05,Math.min(1.1,camPitch+(e.clientY-lastY)*0.005));lastX=e.clientX;lastY=e.clientY;}
+  if(dragging){camYaw-=(e.clientX-lastX)*0.0048;camPitch=Math.max(-0.02,Math.min(1.15,camPitch+(e.clientY-lastY)*0.0048));lastX=e.clientX;lastY=e.clientY;lastCamDrag=performance.now()/1000;}
 });
-var joyX=0,joyY=0,joyId=null,camId=null,camLX=0,camLY=0;
+addEventListener('wheel',function(e){if(playing){camDistT=Math.max(5.5,Math.min(20,camDistT+e.deltaY*0.012));}},{passive:true});
+var joyX=0,joyY=0,joyMag=0,joyId=null,camTouches={},pinchD=0;
 var joyEl=document.getElementById('joy'),stick=document.getElementById('stick');
-joyEl.addEventListener('touchstart',function(e){joyId=e.changedTouches[0].identifier;e.preventDefault();},{passive:false});
+function resetStick(){stick.style.left='35px';stick.style.top='35px';}
+function joyMove(t){
+  var r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var dx=t.clientX-cx,dy=t.clientY-cy,d=Math.sqrt(dx*dx+dy*dy),max=44;
+  if(d>max){dx*=max/d;dy*=max/d;d=max;}
+  stick.style.left=(35+dx)+'px';stick.style.top=(35+dy)+'px';
+  var raw=d/max,dead=0.14;
+  if(raw<dead){joyX=0;joyY=0;joyMag=0;return;}
+  var scaled=(raw-dead)/(1-dead); // analog: tilt = speed
+  joyMag=scaled;joyX=(dx/max)/raw*scaled;joyY=(dy/max)/raw*scaled;
+}
+joyEl.addEventListener('touchstart',function(e){var t=e.changedTouches[0];joyId=t.identifier;joyMove(t);e.preventDefault();},{passive:false});
 addEventListener('touchmove',function(e){
+  var camList=[];
   for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
-    if(t.identifier===joyId){
-      var r=joyEl.getBoundingClientRect(),cx=r.left+60,cy=r.top+60;
-      var dx=t.clientX-cx,dy=t.clientY-cy,d=Math.sqrt(dx*dx+dy*dy),max=42;
-      if(d>max){dx*=max/d;dy*=max/d;}
-      stick.style.left=(35+dx)+'px';stick.style.top=(35+dy)+'px';
-      joyX=dx/max;joyY=dy/max;
-    }else if(t.identifier===camId){
-      camYaw-=(t.clientX-camLX)*0.007;camPitch=Math.max(0.05,Math.min(1.1,camPitch+(t.clientY-camLY)*0.007));
-      camLX=t.clientX;camLY=t.clientY;
-    }}
+    if(t.identifier===joyId){joyMove(t);}
+    else if(camTouches[t.identifier]){camTouches[t.identifier]={x:t.clientX,y:t.clientY};camList.push(t);}
+  }
+  var ids=Object.keys(camTouches);
+  if(ids.length>=2){ // pinch zoom
+    var a=camTouches[ids[0]],b=camTouches[ids[1]];
+    var d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinchD>0)camDistT=Math.max(5.5,Math.min(20,camDistT-(d-pinchD)*0.045));
+    pinchD=d;lastCamDrag=performance.now()/1000;
+  }else if(camList.length===1){
+    var t2=camList[0],prev=camTouches[t2.identifier];
+    // prev already updated above; use stored delta via last positions map
+  }
+},{passive:true});
+// camera touch with delta tracking (separate listener keeps prev positions)
+var camPrev={};
+addEventListener('touchmove',function(e){
+  if(Object.keys(camTouches).length>=2)return; // pinching, no orbit
+  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
+    if(camTouches[t.identifier]&&camPrev[t.identifier]){
+      camYaw-=(t.clientX-camPrev[t.identifier].x)*0.0052;
+      camPitch=Math.max(-0.02,Math.min(1.15,camPitch+(t.clientY-camPrev[t.identifier].y)*0.0052));
+      lastCamDrag=performance.now()/1000;
+    }
+    if(camTouches[t.identifier])camPrev[t.identifier]={x:t.clientX,y:t.clientY};
+  }
 },{passive:true});
 addEventListener('touchstart',function(e){
   for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
-    if(t.clientX>innerWidth*0.45&&camId===null&&playing){camId=t.identifier;camLX=t.clientX;camLY=t.clientY;}}
+    if(t.clientX>innerWidth*0.42&&playing&&t.identifier!==joyId&&Object.keys(camTouches).length<2){
+      camTouches[t.identifier]={x:t.clientX,y:t.clientY};camPrev[t.identifier]={x:t.clientX,y:t.clientY};pinchD=0;
+    }}
 },{passive:true});
 function endTouch(e){
   for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
-    if(t.identifier===joyId){joyId=null;joyX=0;joyY=0;stick.style.left='35px';stick.style.top='35px';}
-    if(t.identifier===camId)camId=null;}
+    if(t.identifier===joyId){joyId=null;joyX=0;joyY=0;joyMag=0;resetStick();}
+    delete camTouches[t.identifier];delete camPrev[t.identifier];pinchD=0;}
 }
 addEventListener('touchend',endTouch);addEventListener('touchcancel',endTouch);
 var jumpQueued=false;
-document.getElementById('jumpBtn').addEventListener('touchstart',function(e){jumpQueued=true;e.preventDefault();},{passive:false});
+document.getElementById('jumpBtn').addEventListener('touchstart',function(e){jumpBuffer=0.15;e.preventDefault();},{passive:false});
+document.getElementById('jumpBtn').addEventListener('touchend',function(e){if(vy>3.5)vy*=0.55;e.preventDefault();},{passive:false});
 document.getElementById('playBtn').addEventListener('click',function(){
   var n=document.getElementById('nameInput').value.trim();
   if(n)myName=n.slice(0,16);
@@ -879,6 +917,53 @@ scatter('palm-small.glb',18,5.5,45,78,0.1,4);
 scatter('tree.glb',20,10,8,68,1.2,14);
 scatter('fern.glb',36,1.6,6,72,0.4,13);
 scatter('rock.glb',24,2.2,10,82,0,12);
+// v7: more free CC0 models (Quaternius via Poly Pizza)
+scatter('pine.glb',14,11,18,72,2,15);
+scatter('bush.glb',40,1.7,6,74,0.3,13);
+scatter('flower.glb',30,1.1,6,70,0.3,10);
+scatter('mushroom.glb',26,0.9,8,68,0.4,12);
+function placeModel(file,x,z,targetH,rotY){
+  loadModel(file,function(g){var c=g.scene;fitModel(c,targetH);
+    c.position.x=x;c.position.z=z;c.position.y+=Math.max(heightAt(x,z),0.2)-0.1;c.rotation.y=rotY||0;
+    c.traverse(function(o){if(o.isMesh){o.castShadow=(gfxQ==='high'||gfxQ==='ultra');o.receiveShadow=true;}});
+    scene.add(c);});
+}
+// Camp village: huts, fence line, barrels, crates, campfire
+placeModel('hut.glb',13,17,4.6,0.6);placeModel('hut.glb',22,15,4.2,-0.7);placeModel('hut.glb',18,27,4.9,3.0);
+placeModel('campfire.glb',17.5,21.5,1.3,0);
+placeModel('barrel.glb',14.5,20,1.25,0.4);placeModel('barrel.glb',15.4,19.2,1.25,1.9);
+placeModel('crate.glb',20.5,19,1.2,0.3);placeModel('crate.glb',21.4,20.1,1.0,1.1);
+for(var fi2=0;fi2<6;fi2++)placeModel('fence.glb',10+fi2*2.6,12.5,1.5,0);
+// Bridge near river/waterfall path + barrels at boat beach
+placeModel('bridge.glb',-18,-34,3.4,0.8);
+placeModel('barrel.glb',52,47,1.25,0.2);placeModel('crate.glb',53.2,48.4,1.2,0.9);
+placeModel('hut.glb',-34,6,4.4,1.2); // ruins-side hut
+// Animated fox + wolf wandering (like deer), rabbit mascot at camp
+var modelAnimals=[];
+function addAnimal(file,count,targetH,spd){
+  loadModel(file,function(g){
+    for(var i=0;i<count;i++){
+      var c=(i===0)?g.scene:(THREE.SkeletonUtils?THREE.SkeletonUtils.clone(g.scene):g.scene.clone(true));
+      fitModel(c,targetH);
+      var spot=jungleSpot(14,62,0.5,11);
+      c.position.x=spot[0];c.position.z=spot[1];c.position.y+=spot[2];
+      scene.add(c);
+      if(g.animations&&g.animations.length){var mixer=new THREE.AnimationMixer(c);
+        var clip=g.animations.filter(function(a){return /(^|\|)Walk$/.test(a.name);})[0]||g.animations[0];
+        mixer.clipAction(clip).play();modelMixers.push(mixer);}
+      modelAnimals.push({g:c,a:rand(0,6.28),sp:spd*rand(0.8,1.25),ph:rand(0,6.28)});
+    }
+  });
+}
+addAnimal('fox.glb',3,1.35,1.9);
+addAnimal('wolf.glb',2,1.7,1.6);
+loadModel('rabbit.glb',function(g){var c=g.scene;fitModel(c,1.7);
+  c.position.x=16;c.position.z=24;c.position.y+=heightAt(16,24);c.rotation.y=2.6;scene.add(c);
+  if(g.animations&&g.animations.length){var m=new THREE.AnimationMixer(c);
+    var clip=g.animations.filter(function(a){return /Wave|Idle/.test(a.name);})[0]||g.animations[0];
+    m.clipAction(clip).play();modelMixers.push(m);}
+  modelAnimals.push({g:c,a:2.6,sp:0,ph:0,stay:true});});
+
 // Treasure chest model at ruins (augments procedural chest)
 loadModel('chest.glb',function(g){var c=g.scene;fitModel(c,1.5);c.position.x=-27.5;c.position.z=1.5;c.position.y+=heightAt(-27.5,1.5);c.rotation.y=0.7;scene.add(c);});
 // Boat model near beach (augments procedural boat)
@@ -928,13 +1013,23 @@ function updateModelAnims(dt,time){
     d.g.position.y=heightAt(d.g.position.x,d.g.position.z)+Math.abs(Math.sin(time*5+d.ph))*0.08;
     d.g.rotation.y=d.a;
   });
+  modelAnimals.forEach(function(d){
+    if(d.stay)return;
+    d.a+=Math.sin(time*0.19+d.ph)*dt*0.8;
+    var nx=d.g.position.x+Math.sin(d.a)*d.sp*dt,nz=d.g.position.z+Math.cos(d.a)*d.sp*dt;
+    if(Math.sqrt(nx*nx+nz*nz)<76&&heightAt(nx,nz)>0.25){d.g.position.x=nx;d.g.position.z=nz;}
+    else d.a+=2.6*dt;
+    d.g.position.y=heightAt(d.g.position.x,d.g.position.z);
+    d.g.rotation.y=d.a;
+  });
   if(charMixer){
-    var want=!onGround?'jump':(movingNow?((keys.ShiftLeft||keys.ShiftRight)&&charActions.run?'run':'walk'):'idle');
+    var want=!onGround?'jump':(curSpeed>7.2&&charActions.run?'run':(curSpeed>0.55?'walk':'idle'));
     if(!charActions[want])want=charActions.walk?'walk':'idle';
     if(want!==charState&&charActions[want]){
       if(charActions[charState])charActions[charState].fadeOut(0.18);
       charActions[want].reset().fadeIn(0.18).play();charState=want;
     }
+    if(charActions[charState])charActions[charState].timeScale=(charState==='run')?Math.max(0.75,Math.min(1.35,curSpeed/10.5)):(charState==='walk'?Math.max(0.55,Math.min(1.5,curSpeed/5.2)):1);
     charMixer.update(dt);
   }
 }
@@ -1108,44 +1203,64 @@ function animate(){
         publishState();
         if(coinsGot===collectibles.length)toast('🏆 Sab collect ho gaya! Score: '+score);
       }}}
-  // Local player movement + animation
-  movingNow=false;
+  // Local player movement + animation — smooth accel/decel, camera-relative
   if(playing){
     var ix=0,iz=0;
     if(keys.KeyW||keys.ArrowUp)iz-=1;if(keys.KeyS||keys.ArrowDown)iz+=1;
     if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
-    ix+=joyX;iz+=joyY;
-    var mag=Math.sqrt(ix*ix+iz*iz);
-    var sprint=(keys.ShiftLeft||keys.ShiftRight||mag>0.92)&&energy>1;
-    if(mag>0.12){
-      movingNow=true;
-      var speed=(sprint?11.5:6.2)*Math.min(1,mag);
-      var sin=Math.sin(camYaw),cos=Math.cos(camYaw);
-      var mx=(ix*cos-iz*sin),mz=(-ix*sin-iz*cos);
-      var ml=Math.sqrt(mx*mx+mz*mz);mx/=ml;mz/=ml;
-      px+=mx*speed*dt;pz+=mz*speed*dt;
-      var pd=Math.sqrt(px*px+pz*pz);if(pd>92){px*=92/pd;pz*=92/pd;}
-      faceA=Math.atan2(mx,mz);
-      walkPh+=dt*(sprint?13.5:9.5);
-      energy=Math.max(0,energy-(sprint?dt*9:-dt*4));
-    }else energy=Math.min(100,energy+dt*7);
+    var kMag=Math.sqrt(ix*ix+iz*iz);
+    if(kMag>1){ix/=kMag;iz/=kMag;kMag=1;}
+    if(joyMag>0.01){ix=joyX;iz=joyY;}
+    var mag=Math.min(1,Math.sqrt(ix*ix+iz*iz));
+    sprinting=(keys.ShiftLeft||keys.ShiftRight||joyMag>0.9)&&energy>1&&mag>0.1;
+    // camera-relative basis: forward = away from camera, right = screen right
+    var fwdX=Math.sin(camYaw),fwdZ=Math.cos(camYaw);
+    var rgtX=-Math.cos(camYaw),rgtZ=Math.sin(camYaw);
+    var tx=0,tz=0;
+    if(mag>0.02){
+      var dx=(rgtX*ix-fwdX*iz),dz=(rgtZ*ix-fwdZ*iz);
+      var dl=Math.sqrt(dx*dx+dz*dz)||1;dx/=dl;dz/=dl;
+      var topSpeed=sprinting?11.5:6.4;
+      var analog=sprinting?1:(0.35+0.65*mag); // gentle walk on small tilt
+      tx=dx*topSpeed*analog;tz=dz*topSpeed*analog;
+    }
+    var accel=onGround?11:3.2; // snappy on ground, floaty air control
+    var blend=1-Math.exp(-dt*accel);
+    velX+=(tx-velX)*blend;velZ+=(tz-velZ)*blend;
+    if(Math.abs(velX)<0.02)velX=0;if(Math.abs(velZ)<0.02)velZ=0;
+    curSpeed=Math.sqrt(velX*velX+velZ*velZ);
+    movingNow=curSpeed>0.55;
+    px+=velX*dt;pz+=velZ*dt;
+    var pd=Math.sqrt(px*px+pz*pz);if(pd>92){px*=92/pd;pz*=92/pd;}
+    if(curSpeed>0.8)faceA=Math.atan2(velX,velZ);
+    if(movingNow&&onGround)walkPh+=dt*(2.2+curSpeed*1.12);
+    if(sprinting&&movingNow)energy=Math.max(0,energy-dt*9);
+    else energy=Math.min(100,energy+dt*(movingNow?3.5:8));
     document.getElementById('energy').style.width=energy+'%';
     var groundY=Math.max(heightAt(px,pz),0.3);
-    if((keys.Space||jumpQueued)&&onGround){vy=8.4;onGround=false;}
+    if(onGround)coyote=0.13;else coyote-=dt;
+    jumpBuffer-=dt;
+    if(jumpBuffer>0&&coyote>0){vy=8.6;onGround=false;coyote=0;jumpBuffer=0;}
     jumpQueued=false;
-    vy-=22*dt;py+=vy*dt;
+    vy-=23*dt;py+=vy*dt;
     if(py<=groundY){py=groundY;vy=0;onGround=true;}
-    var swing=(movingNow&&onGround)?Math.sin(walkPh)*0.7:0;
+    else if(py>groundY+0.05)onGround=false;
+    var swing=(movingNow&&onGround)?Math.sin(walkPh)*Math.min(0.85,0.25+curSpeed*0.06):0;
     me.legL.rotation.x=swing;me.legR.rotation.x=-swing;
     me.armL.rotation.x=-swing;me.armR.rotation.x=swing;
     if(!onGround){me.legL.rotation.x=0.45;me.legR.rotation.x=-0.3;me.armL.rotation.x=-2.4;me.armR.rotation.x=-2.4;}
-    player.position.set(px,py+(movingNow&&onGround?Math.abs(Math.sin(walkPh))*0.09:0),pz);
+    var bob=(movingNow&&onGround)?Math.abs(Math.sin(walkPh))*0.07*Math.min(1,curSpeed/6):0;
+    player.position.set(px,py+bob,pz);
     var cur=player.rotation.y,diff=((faceA-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
-    player.rotation.y=cur+diff*Math.min(1,dt*12);
-    // Publish position ~6x/sec
+    player.rotation.y=cur+diff*(1-Math.exp(-dt*10));
+    // gentle camera auto-align behind player while running forward
+    if(movingNow&&curSpeed>3&&performance.now()/1000-lastCamDrag>2.6){
+      var cd=((faceA-camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+      camYaw+=cd*(1-Math.exp(-dt*0.55));
+    }
     pubTimer-=dt;
     if(pubTimer<0){pubTimer=0.22;publishState();}
-  }
+  }else{movingNow=false;curSpeed=0;}
   // Remote players: smooth interpolation + walk animation + stale cleanup
   staleTimer-=dt;
   for(var oid in others){
@@ -1162,13 +1277,23 @@ function animate(){
     if(staleTimer<0&&Date.now()-o.lastSeen>10000)removeOther(oid);
   }
   if(staleTimer<0)staleTimer=2;
-  var camDist=11.5;
+  camDist+=(camDistT-camDist)*(1-Math.exp(-dt*6));
   var cx2=px-Math.sin(camYaw)*Math.cos(camPitch)*camDist;
   var cz2=pz-Math.cos(camYaw)*Math.cos(camPitch)*camDist;
   var cy2=py+2.3+Math.sin(camPitch)*camDist;
-  cy2=Math.max(cy2,heightAt(cx2,cz2)+1.3,1.6);
-  camera.position.set(cx2,cy2,cz2);
-  camera.lookAt(px,py+2.1,pz);
+  cy2=Math.max(cy2,heightAt(cx2,cz2)+1.35,1.7);
+  if(!camPos){camPos=new THREE.Vector3(cx2,cy2,cz2);camLook=new THREE.Vector3(px,py+2.1,pz);}
+  var camBlend=1-Math.exp(-dt*7.5);
+  camPos.x+=(cx2-camPos.x)*camBlend;
+  camPos.y+=(cy2-camPos.y)*camBlend;
+  camPos.z+=(cz2-camPos.z)*camBlend;
+  camPos.y=Math.max(camPos.y,heightAt(camPos.x,camPos.z)+0.9,1.4);
+  var lookBlend=1-Math.exp(-dt*10);
+  camLook.x+=(px-camLook.x)*lookBlend;
+  camLook.y+=((py+2.1)-camLook.y)*lookBlend;
+  camLook.z+=(pz-camLook.z)*lookBlend;
+  camera.position.copy(camPos);
+  camera.lookAt(camLook);
   updateMissions(dt,time);updateWeather(dt);
   drawMinimap();
   renderer.render(scene,camera);
