@@ -987,7 +987,7 @@ loadModel('deer.glb',function(g){
 });
 // Animated player character model (replaces procedural look, fallback keeps it)
 loadModel('character.glb',function(g){
-  var c=g.scene;fitModel(c,2.35);c.rotation.y=Math.PI;
+  var c=g.scene;fitModel(c,2.35);c.rotation.y=0;
   c.traverse(function(o){if(o.isMesh)o.castShadow=true;});
   player.children.slice().forEach(function(ch){ch.visible=false;});
   player.add(c);
