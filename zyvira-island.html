@@ -33,7 +33,7 @@ canvas{display:block}
 </style></head><body>
 <div id="game"></div>
 <div id="hud">
- <div id="topbar"><h1>🏝️ Zyvira Island — New World</h1><p id="sub">3 Islands • Phase 1+2</p></div>
+ <div id="topbar"><h1>🏝️ Zyvira Island — New World</h1><p id="sub">3 Islands • Phase 3: Fish + Animals</p></div>
  <canvas id="minimap" width="264" height="264"></canvas>
  <div id="toast"></div>
  <div id="energyWrap"><div id="energy"></div></div>
@@ -43,11 +43,11 @@ canvas{display:block}
 <button id="jumpBtn">⬆</button>
 <div id="overlay"><div class="card">
  <h1>Zyvira Island</h1><h2>🌍 New World — Scratch Se Nayi Game</h2>
- <p>Teen islands, neela samandar, pahariyan, waterfall aur best trees. Pulon se ya tair kar teeno islands par jao!</p>
+ <p>Teen islands, pahariyan, waterfall, best trees — aur ab samandar mein rang-birangi machliyan aur islands par janwar bhi! Pulon se ya tair kar teeno islands par jao!</p>
  <input id="nameIn" maxlength="16" placeholder="Apna naam likho">
  <select id="gfxSel"><option value="low">Graphics: Low</option><option value="medium">Graphics: Medium</option><option value="high">Graphics: High</option><option value="ultra">Graphics: Ultra</option></select>
  <button id="playBtn">▶ PLAY</button>
- <div class="phase">Phase 1+2: 3 Islands • Hills • Waterfall • Trees<br>Aane wala: Fish • Animals • Monsters • Zombies • Missions</div>
+ <div class="phase">Phase 3: 3 Islands • Hills • Waterfall • Trees • 🐠 Fish • 🦌 Animals<br>Aane wala: Monsters • Zombies • Missions</div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -64,7 +64,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,[1,1.25,1.75,2][Q]));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=Q>0;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
 document.getElementById('game').appendChild(renderer.domElement);
 var scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xbfe3f2,150,430);
@@ -89,7 +89,7 @@ sun.shadow.mapSize.set([512,1024,2048,2048][Q],[512,1024,2048,2048][Q]);
 sun.shadow.camera.left=-85;sun.shadow.camera.right=85;sun.shadow.camera.top=85;sun.shadow.camera.bottom=-85;
 sun.shadow.camera.near=20;sun.shadow.camera.far=420;sun.shadow.bias=-0.0006;
 scene.add(sun);scene.add(sun.target);
-scene.add(new THREE.HemisphereLight(0xbfe6ff,0x6f9e57,.75));
+scene.add(new THREE.HemisphereLight(0xbfe6ff,0x4a7a3a,.62));
 var sunBall=new THREE.Mesh(new THREE.SphereGeometry(17,20,20),new THREE.MeshBasicMaterial({color:0xfff3b0,fog:false}));
 sunBall.position.copy(sunDir).multiplyScalar(540);scene.add(sunBall);
 var clouds=[];
@@ -128,8 +128,8 @@ function heightAt(x,z){
  var SIZE=380,SEG=[110,150,190,220][Q];
  var geo=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG);geo.rotateX(-Math.PI/2);
  var pos=geo.attributes.position,colors=new Float32Array(pos.count*3);
- var cSand=new THREE.Color(0xe8d29a),cGrass=new THREE.Color(0x57a83e),cGrass2=new THREE.Color(0x7cc24e),
-     cRock=new THREE.Color(0x8a8578),cDeep=new THREE.Color(0xcbb47e),tmp=new THREE.Color();
+ var cSand=new THREE.Color(0xdfba72),cGrass=new THREE.Color(0x2f7d26),cGrass2=new THREE.Color(0x55a832),
+     cRock=new THREE.Color(0x6b6455),cDeep=new THREE.Color(0xb08d52),tmp=new THREE.Color();
  for(var i=0;i<pos.count;i++){var x=pos.getX(i),z=pos.getZ(i),h=heightAt(x,z);pos.setY(i,h);
   var slope=Math.abs(heightAt(x+1.6,z)-h)+Math.abs(heightAt(x,z+1.6)-h);
   if(h<.55)tmp.copy(cDeep).lerp(cSand,smooth(-2.5,.55,h));
@@ -241,7 +241,7 @@ var grassUniforms={uTime:{value:0}};
   'void main(){vY=uv.y;vec4 wp=instanceMatrix*vec4(position,1.);'+
   'float sway=sin(uTime*2.1+wp.x*.55+wp.z*.4)*.16*uv.y*uv.y;wp.x+=sway;wp.z+=sway*.6;'+
   'gl_Position=projectionMatrix*modelViewMatrix*wp;}',
-  fragmentShader:'varying float vY;void main(){vec3 c=mix(vec3(.16,.42,.13),vec3(.45,.78,.25),vY);gl_FragColor=vec4(c,1.);}'});
+  fragmentShader:'varying float vY;void main(){vec3 c=mix(vec3(.07,.30,.06),vec3(.28,.62,.14),vY);gl_FragColor=vec4(c,1.);}'});
  var inst=new THREE.InstancedMesh(blade,mat,count);
  var dummy=new THREE.Object3D(),pts=scatterOnLand(count,1.3,8.5,false);
  for(var i=0;i<count;i++){var p=pts[i%pts.length];
@@ -258,6 +258,199 @@ var birds=[];
   var w2=w1.clone();w2.position.x=.85;b.add(w1);b.add(w2);
   b.userData={r:rand(35,95),h:rand(26,44),sp:rand(.05,.11)*(Math.random()<.5?1:-1),ph:rand(0,6.28),w1:w1,w2:w2};
   scene.add(b);birds.push(b);}})();
+
+// ---------- Phase 3: fish schools + jumping fish ----------
+var fishList=[],jumpFish=[],splashes=[];
+(function makeFish(){
+ var palette=[0xff8c42,0xffd166,0x4cc9f0,0xf72585,0x80ed99,0xff6b6b,0xffe66d,0x48cae4];
+ function buildFish(color,scale){
+  var g=new THREE.Group();
+  var mat=new THREE.MeshLambertMaterial({color:color});
+  var body=new THREE.Mesh(new THREE.SphereGeometry(.5,12,9),mat);
+  body.scale.set(.55,.62,1.55);g.add(body);
+  var belly=new THREE.Mesh(new THREE.SphereGeometry(.46,10,8),
+   new THREE.MeshLambertMaterial({color:0xffffff}));
+  belly.scale.set(.48,.5,1.35);belly.position.y=-.13;g.add(belly);
+  var tailPivot=new THREE.Group();tailPivot.position.z=-.72;g.add(tailPivot);
+  var tail=new THREE.Mesh(new THREE.ConeGeometry(.42,.75,4),mat);
+  tail.rotation.x=-Math.PI/2;tail.scale.x=.18;tail.position.z=-.34;tailPivot.add(tail);
+  var fin=new THREE.Mesh(new THREE.ConeGeometry(.3,.55,4),mat);
+  fin.scale.x=.16;fin.position.set(0,.42,-.05);g.add(fin);
+  var eyeM=new THREE.MeshBasicMaterial({color:0x14202e});
+  [-1,1].forEach(function(sd){var e=new THREE.Mesh(new THREE.SphereGeometry(.07,7,6),eyeM);
+   e.position.set(sd*.24,.12,.55);g.add(e);});
+  g.scale.setScalar(scale);g.userData.tail=tailPivot;return g;}
+ var schoolCount=[2,3,4,5][Q],perSchool=[6,9,12,14][Q];
+ for(var sc=0;sc<schoolCount;sc++){
+  var I=ISLANDS[sc%3];
+  var school={cx:I.x,cz:I.z,r:I.r+rand(9,20),a:rand(0,6.28),
+   sp:rand(.05,.09)*(Math.random()<.5?1:-1),depth:rand(-1.7,-.8)};
+  for(var i=0;i<perSchool;i++){
+   var f=buildFish(palette[(sc*3+i)%palette.length],rand(.75,1.25));
+   scene.add(f);
+   fishList.push({g:f,school:school,offA:rand(0,6.28),offR:rand(0,4.5),
+    offY:rand(-.5,.5),ph:rand(0,6.28),wig:rand(7,10)});}}
+ // jumping fish near shores
+ var jumpCount=[3,5,7,9][Q];
+ for(var j=0;j<jumpCount;j++){
+  var I2=ISLANDS[j%3],ja=rand(0,6.28),jr=I2.r+rand(5,13);
+  var jf=buildFish(palette[j%palette.length],rand(1,1.5));scene.add(jf);
+  jumpFish.push({g:jf,x:I2.x+Math.cos(ja)*jr,z:I2.z+Math.sin(ja)*jr,
+   dir:rand(0,6.28),t:rand(0,7),period:rand(5,9),ph:rand(0,6.28)});}
+ // splash rings pool
+ for(var k=0;k<10;k++){
+  var ring=new THREE.Mesh(new THREE.RingGeometry(.5,.85,20),
+   new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=.16;scene.add(ring);
+  splashes.push({m:ring,t:9});}
+})();
+function splash(x,z){for(var i=0;i<splashes.length;i++)if(splashes[i].t>1){
+ splashes[i].t=0;splashes[i].m.position.x=x;splashes[i].m.position.z=z;return;}}
+function updateFish(dt){
+ fishList.forEach(function(f){
+  var s=f.school;s.a+=s.sp*dt*.35;
+  var cx=s.cx+Math.cos(s.a)*s.r,cz=s.cz+Math.sin(s.a)*s.r;
+  var heading=s.a+(s.sp>0?Math.PI/2:-Math.PI/2);
+  var ox=Math.cos(f.offA+elapsed*.35)*f.offR,oz=Math.sin(f.offA+elapsed*.35)*f.offR;
+  var nx=cx+ox,nz=cz+oz;
+  f.g.position.set(nx,s.depth+f.offY+Math.sin(elapsed*1.6+f.ph)*.22,nz);
+  f.g.rotation.y=Math.atan2(-Math.sin(s.a)*Math.sign(s.sp),Math.cos(s.a)*Math.sign(s.sp));
+  f.g.rotation.z=Math.sin(elapsed*f.wig+f.ph)*.12;
+  f.g.userData.tail.rotation.y=Math.sin(elapsed*f.wig+f.ph)*.65;});
+ jumpFish.forEach(function(j){
+  j.t+=dt;var cyc=j.t%j.period;
+  if(cyc<1.15){var u=cyc/1.15;
+   var travel=(u-.5)*7;
+   j.g.position.set(j.x+Math.sin(j.dir)*travel,
+    -0.9+Math.sin(u*Math.PI)*2.6,j.z+Math.cos(j.dir)*travel);
+   j.g.rotation.y=j.dir;
+   j.g.rotation.x=(u-.5)*-1.9;
+   j.g.userData.tail.rotation.y=Math.sin(elapsed*13+j.ph)*.8;
+   if(u<.06&&!j.splashed){splash(j.x-Math.sin(j.dir)*3.5,j.z-Math.cos(j.dir)*3.5);j.splashed=true;}
+   if(u>.94&&j.splashed){splash(j.x+Math.sin(j.dir)*3.5,j.z+Math.cos(j.dir)*3.5);j.splashed=false;}
+  }else{j.g.position.set(j.x,-1.3+Math.sin(elapsed*1.8+j.ph)*.2,j.z);
+   j.g.rotation.x=0;j.g.rotation.y=j.dir+Math.sin(elapsed*.7+j.ph)*.4;
+   j.g.userData.tail.rotation.y=Math.sin(elapsed*8+j.ph)*.6;}});
+ splashes.forEach(function(sp){if(sp.t<=1){sp.t+=dt*1.4;
+  var sc=1+sp.t*3.2;sp.m.scale.set(sc,sc,1);
+  sp.m.material.opacity=.75*(1-sp.t);}});
+}
+// ---------- Phase 3: animals (deer/fox/wolf/rabbit) ----------
+var animals=[];
+function nameSprite(text){
+ var cv=document.createElement('canvas');cv.width=256;cv.height=64;
+ var c=cv.getContext('2d');c.font='bold 34px system-ui';c.textAlign='center';
+ c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=6;c.fillStyle='#fff';
+ c.fillText(text,128,42);
+ var sp=new THREE.Sprite(new THREE.SpriteMaterial({
+  map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));
+ sp.scale.set(3.4,.85,1);return sp;}
+function addAnimals(file,label,count,targetH,walkSpd,runSpd,homeIdx,temper){
+ loadModel(file,function(g){
+  for(var i=0;i<count;i++){
+   var c=(i===0)?g.scene:(THREE.SkeletonUtils?THREE.SkeletonUtils.clone(g.scene):g.scene.clone(true));
+   fitModel(c,targetH);
+   c.traverse(function(o){if(o.isMesh)o.castShadow=Q>0;});
+   var home=ISLANDS[homeIdx[i%homeIdx.length]];
+   var x=home.x,z=home.z,tries=0;
+   do{var a=rand(0,6.28),d=rand(6,home.r*.75);
+    x=home.x+Math.cos(a)*d;z=home.z+Math.sin(a)*d;tries++;}
+   while(heightAt(x,z)<1&&tries<60);
+   c.position.set(x,heightAt(x,z),z);scene.add(c);
+   var labelSp=nameSprite(label);scene.add(labelSp);
+   var mixer=null,acts={};
+   if(g.animations&&g.animations.length){
+    mixer=new THREE.AnimationMixer(c);
+    g.animations.forEach(function(an){var n=an.name.toLowerCase();
+     if(/walk/.test(n)&&!acts.walk)acts.walk=mixer.clipAction(an);
+     if(/idle/.test(n)&&!acts.idle)acts.idle=mixer.clipAction(an);
+     if(/run|gallop/.test(n)&&!acts.run)acts.run=mixer.clipAction(an);});
+    if(!acts.walk&&g.animations[0])acts.walk=mixer.clipAction(g.animations[0]);
+    if(!acts.idle)acts.idle=acts.walk;
+    if(!acts.run)acts.run=acts.walk;}
+   animals.push({g:c,home:home,a:rand(0,6.28),state:'wander',
+    stateT:rand(2,7),walkSpd:walkSpd*rand(.85,1.15),runSpd:runSpd,
+    temper:temper,mixer:mixer,acts:acts,cur:null,ph:rand(0,6.28),label:labelSp,labelY:targetH+.85});}});}
+addAnimals('deer.glb','🦌 Hiran',[2,3,4,5][Q],2.15,1.5,6.2,[0,1],'shy');
+addAnimals('rabbit.glb','🐰 Khargosh',[2,3,4,5][Q],1.05,1.1,5,[0,2],'shy');
+addAnimals('fox.glb','🦊 Lomri',[1,2,3,3][Q],1.35,1.9,5.6,[1,0],'shy');
+addAnimals('wolf.glb','🐺 Bhediya',[1,1,2,2][Q],1.7,1.6,5.8,[2,1],'wolf');
+function animalAction(an,name,ts){
+ var next=an.acts[name];if(!next)return;next.timeScale=ts||1;
+ if(next!==an.cur){next.reset().fadeIn(.25).play();
+  if(an.cur)an.cur.fadeOut(.25);an.cur=next;}}
+function updateAnimals(dt){
+ animals.forEach(function(an){
+  var p=an.g.position;
+  var dxp=p.x-px,dzp=p.z-pz,distP=Math.hypot(dxp,dzp);
+  an.stateT-=dt;
+  var spd=0;
+  if(an.temper==='wolf'){
+   if(distP<15){an.state='stare';}
+   else if(an.state==='stare'){an.state='wander';an.stateT=rand(3,7);}
+  }else{
+   if(distP<(an.walkSpd>1.7?8:10.5)){an.state='flee';an.stateT=1.2;}
+   else if(an.state==='flee'&&an.stateT<=0){an.state='wander';an.stateT=rand(3,7);}
+  }
+  if(an.state==='stare'){
+   var want=Math.atan2(px-p.x,pz-p.z);
+   var diff=((want-an.a+Math.PI*3)%(Math.PI*2))-Math.PI;
+   an.a+=diff*(1-Math.exp(-dt*4));
+   if(distP<5.5){ // qareeb aao to peeche hate
+    var bx=p.x-Math.sin(want)*1.6*dt,bz=p.z-Math.cos(want)*1.6*dt;
+    if(heightAt(bx,bz)>.7){p.x=bx;p.z=bz;}}
+   animalAction(an,'idle',1);
+  }else if(an.state==='flee'){
+   an.a=Math.atan2(dxp,dzp)+Math.sin(elapsed*3+an.ph)*.35;
+   spd=an.runSpd;animalAction(an,'run',1.25);
+  }else{
+   if(an.stateT<=0){
+    an.state=(an.state==='wander'&&Math.random()<.45)?'idle':'wander';
+    an.stateT=rand(2.5,7);
+    if(an.state==='wander')an.a=rand(0,6.28);}
+   if(an.state==='wander'){spd=an.walkSpd;
+    an.a+=Math.sin(elapsed*.25+an.ph)*dt*.55;
+    animalAction(an,'walk',1);}
+   else{an.a+=Math.sin(elapsed*.8+an.ph)*dt*.5; // ruk kar idhar udhar dekho
+    animalAction(an,'idle',1);}
+  }
+  if(spd>0){
+   var nx=p.x+Math.sin(an.a)*spd*dt,nz=p.z+Math.cos(an.a)*spd*dt;
+   var homeD=Math.hypot(nx-an.home.x,nz-an.home.z);
+   if(heightAt(nx,nz)>.65&&homeD<an.home.r*.94){p.x=nx;p.z=nz;}
+   else{an.a+=2.4*dt; // kinare par mudo
+    var tx2=p.x+Math.sin(an.a)*spd*dt,tz2=p.z+Math.cos(an.a)*spd*dt;
+    if(heightAt(tx2,tz2)>.65){p.x=tx2;p.z=tz2;}}}
+  var hop=(an.state==='flee')?Math.abs(Math.sin(elapsed*9+an.ph))*.14:0;
+  p.y=heightAt(p.x,p.z)+hop;
+  var cur=an.g.rotation.y,d2=((an.a-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
+  an.g.rotation.y=cur+d2*(1-Math.exp(-dt*6));
+  if(an.label)an.label.position.set(p.x,p.y+an.labelY,p.z);
+  if(an.mixer)an.mixer.update(dt);
+ });}
+// ---------- butterflies ----------
+var butterflies=[];
+(function(){var cols=[0xff7eb6,0xffd166,0x8be9fd,0xc39bff,0xff9f68];
+ var n=[4,7,10,13][Q];
+ for(var i=0;i<n;i++){
+  var g=new THREE.Group();
+  var m=new THREE.MeshBasicMaterial({color:cols[i%cols.length],side:THREE.DoubleSide});
+  var w1=new THREE.Mesh(new THREE.PlaneGeometry(.5,.38),m);w1.position.x=-.26;
+  var w2=w1.clone();w2.position.x=.26;
+  var p1=new THREE.Group(),p2=new THREE.Group();p1.add(w1);p2.add(w2);
+  g.add(p1);g.add(p2);scene.add(g);
+  var pts=scatterOnLand(1,1.3,7,false)[0]||[0,3,20];
+  butterflies.push({g:g,p1:p1,p2:p2,cx:pts[0],cz:pts[2],cy:pts[1]+rand(1,2.4),
+   r:rand(3,9),sp:rand(.25,.5)*(Math.random()<.5?1:-1),ph:rand(0,6.28)});}})();
+function updateButterflies(dt){
+ butterflies.forEach(function(b){
+  var a=b.ph+elapsed*b.sp;
+  b.g.position.set(b.cx+Math.cos(a)*b.r,
+   b.cy+Math.sin(elapsed*2.3+b.ph)*.55,b.cz+Math.sin(a)*b.r);
+  b.g.rotation.y=-a+(b.sp>0?0:Math.PI);
+  var flap=Math.sin(elapsed*16+b.ph)*.95;
+  b.p1.rotation.z=flap;b.p2.rotation.z=-flap;});}
+
 // ---------- player (animated character + procedural fallback) ----------
 var player=new THREE.Group();scene.add(player);
 var procParts={};
@@ -297,10 +490,10 @@ function setAction(name,speedScale){
 }
 
 // ---------- controls (v7/v8 sahi logic: A/D inverted NAHI) ----------
-var px=6,pz=38,py=heightAt(px,pz),vy=0,onGround=true,faceA=Math.PI;
+var px=6,pz=38,py=heightAt(px,pz),vy=0,onGround=true,faceA=.65;
 var velX=0,velZ=0,curSpeed=0,movingNow=false,sprinting=false,energy=100,walkPh=0;
 var coyote=0,jumpBuffer=0,swimming=false;
-var camYaw=Math.PI,camPitch=.34,camDist=11.5,camDistT=11.5,lastCamDrag=-9;
+var camYaw=.65,camPitch=.42,camDist=13,camDistT=13,lastCamDrag=-9;
 var camPos=null,camLook=null,playing=false,playerName='Player';
 var keys={};
 addEventListener('keydown',function(e){keys[e.code]=true;
@@ -367,7 +560,7 @@ document.getElementById('playBtn').addEventListener('click',function(){
  playerName=(document.getElementById('nameIn').value||'Player').trim()||'Player';
  localStorage.setItem('zyvira_gfx',document.getElementById('gfxSel').value);
  document.getElementById('overlay').style.display='none';playing=true;
- document.getElementById('sub').textContent=playerName+' • 3 Islands • Phase 1+2';
+ document.getElementById('sub').textContent=playerName+' • 3 Islands • Phase 3';
  toast('🏝️ Khush Aamdeed '+playerName+'! Pul se doosre islands par jao');});
 var mm=document.getElementById('minimap').getContext('2d');
 function drawMinimap(){
@@ -379,7 +572,7 @@ function drawMinimap(){
   mm.lineTo(mx(b[1].x),mz(b[1].z));mm.stroke();});
  ISLANDS.forEach(function(I){mm.beginPath();
   mm.fillStyle='#e8d29a';mm.arc(mx(I.x),mz(I.z),I.r*.62,0,6.3);mm.fill();
-  mm.beginPath();mm.fillStyle='#57a83e';mm.arc(mx(I.x),mz(I.z),I.r*.5,0,6.3);mm.fill();});
+  mm.beginPath();mm.fillStyle='#2f7d26';mm.arc(mx(I.x),mz(I.z),I.r*.5,0,6.3);mm.fill();});
  mm.beginPath();mm.fillStyle='#ff5e8a';mm.arc(mx(px),mz(pz),6,0,6.3);mm.fill();
  mm.lineWidth=2.5;mm.strokeStyle='#fff';mm.stroke();
  mm.fillStyle='#fff';mm.font='bold 17px system-ui';mm.fillText('N',124,22);
@@ -404,6 +597,7 @@ function animate(){
   b.rotation.y=-a+(u.sp>0?0:Math.PI);
   var flap=Math.sin(elapsed*9+u.ph)*.65;u.w1.rotation.z=flap;u.w2.rotation.z=-flap;});
 
+ updateFish(dt);updateAnimals(dt);updateButterflies(dt);
  if(playing){
   var ix=0,iz=0;
   if(keys.KeyW||keys.ArrowUp)iz-=1;if(keys.KeyS||keys.ArrowDown)iz+=1;
