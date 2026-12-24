@@ -14,6 +14,11 @@ canvas{display:block}
 #minimap{position:absolute;top:10px;right:10px;width:132px;height:132px;border-radius:50%;border:2px solid rgba(255,255,255,.75);box-shadow:0 4px 18px rgba(0,0,0,.35);background:rgba(20,90,140,.55)}
 #energyWrap{position:absolute;left:12px;bottom:14px;width:150px;height:10px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.5)}
 #energy{height:100%;width:100%;background:linear-gradient(90deg,#37e08b,#b6f34d);transition:width .15s}
+#healthWrap{position:absolute;left:12px;bottom:32px;width:190px;height:15px;background:rgba(0,0,0,.4);border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.6)}
+#health{height:100%;width:100%;background:linear-gradient(90deg,#e8262d,#ff7a59);transition:width .18s}
+#healthTxt{position:absolute;left:16px;bottom:33px;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000}
+#kills{position:absolute;top:64px;left:12px;font-size:15px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#dmgFlash{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(220,20,30,.75) 100%)}
 #hint{position:absolute;bottom:14px;right:12px;font-size:12px;text-align:right;text-shadow:0 1px 4px rgba(0,0,0,.6);opacity:.95}
 #toast{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:rgba(20,30,60,.72);padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;white-space:nowrap}
 #overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,rgba(30,60,120,.25),rgba(8,18,48,.72))}
@@ -29,25 +34,30 @@ canvas{display:block}
 #joy{position:fixed;left:22px;bottom:70px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.45);z-index:6;display:none;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(-50%,-50%)}
 #jumpBtn{position:fixed;right:24px;bottom:76px;width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.2);color:#fff;font-size:26px;z-index:6;display:none;touch-action:none}
-@media(pointer:coarse){#joy,#jumpBtn{display:block}#hint{display:none}}
+#atkBtn{position:fixed;right:112px;bottom:66px;width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(220,50,60,.35);color:#fff;font-size:30px;z-index:6;display:none;touch-action:none}
+@media(pointer:coarse){#joy,#jumpBtn,#atkBtn{display:block}#hint{display:none}}
 </style></head><body>
 <div id="game"></div>
 <div id="hud">
- <div id="topbar"><h1>🏝️ Zyvira Island — New World</h1><p id="sub">3 Islands • Phase 3: Fish + Animals</p></div>
+ <div id="topbar"><h1>🏝️ Zyvira Island — New World</h1><p id="sub">3 Islands • Phase 4: Monsters + Zombies</p></div>
  <canvas id="minimap" width="264" height="264"></canvas>
  <div id="toast"></div>
+ <div id="kills">⚔️ Kills: 0</div>
+ <div id="healthWrap"><div id="health"></div></div><div id="healthTxt">❤️ 100</div>
  <div id="energyWrap"><div id="energy"></div></div>
- <div id="hint">WASD move • Shift sprint • Space jump<br>Mouse drag camera • Wheel zoom</div>
+ <div id="hint">WASD move • Shift sprint • Space jump • F attack ⚔️<br>Mouse drag camera • Wheel zoom</div>
 </div>
 <div id="joy"><div id="knob"></div></div>
 <button id="jumpBtn">⬆</button>
+<button id="atkBtn">⚔️</button>
+<div id="dmgFlash"></div>
 <div id="overlay"><div class="card">
  <h1>Zyvira Island</h1><h2>🌍 New World — Scratch Se Nayi Game</h2>
- <p>Teen islands, pahariyan, waterfall, best trees — aur ab samandar mein rang-birangi machliyan aur islands par janwar bhi! Pulon se ya tair kar teeno islands par jao!</p>
+ <p>Teen islands, pahariyan, waterfall, trees, machliyan aur janwar — aur ab 🧟 zombies aur 👹 monsters bhi aa gaye hain! Woh tumhara peecha karenge, ⚔️ attack se unhein harao!</p>
  <input id="nameIn" maxlength="16" placeholder="Apna naam likho">
  <select id="gfxSel"><option value="low">Graphics: Low</option><option value="medium">Graphics: Medium</option><option value="high">Graphics: High</option><option value="ultra">Graphics: Ultra</option></select>
  <button id="playBtn">▶ PLAY</button>
- <div class="phase">Phase 3: 3 Islands • Hills • Waterfall • Trees • 🐠 Fish • 🦌 Animals<br>Aane wala: Monsters • Zombies • Missions</div>
+ <div class="phase">Phase 4: 3 Islands • Hills • Waterfall • Trees • 🐠 Fish • 🦌 Animals • 🧟 Zombies • 👹 Monsters<br>Aane wala: Missions • Team/Multiplayer</div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -451,6 +461,221 @@ function updateButterflies(dt){
   var flap=Math.sin(elapsed*16+b.ph)*.95;
   b.p1.rotation.z=flap;b.p2.rotation.z=-flap;});}
 
+
+// ---------- Phase 4: zombies + monsters (animated, chase, damage) ----------
+var playerHealth=100,kills=0,lastHurtAt=-99,dmgFlashV=0,shakeV=0,atkCd=0,atkAnimT=0;
+var enemies=[];
+function hpBarSprite(){
+ var cv=document.createElement('canvas');cv.width=128;cv.height=18;
+ var tex=new THREE.CanvasTexture(cv);
+ var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+ sp.scale.set(2.6,.37,1);sp.userData={cv:cv,tex:tex};return sp;}
+function drawHpBar(sp,frac,color){
+ var c=sp.userData.cv.getContext('2d');c.clearRect(0,0,128,18);
+ c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,2,128,13);
+ c.fillStyle=color;c.fillRect(2,4,124*Math.max(0,frac),9);
+ c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;c.strokeRect(1,3,126,11);
+ sp.userData.tex.needsUpdate=true;}
+function limb(w,h,d,mat){var g=new THREE.Group();
+ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.y=-h/2;m.castShadow=true;g.add(m);return g;}
+function buildZombie(){
+ var g=new THREE.Group();
+ var skin=new THREE.MeshLambertMaterial({color:0x7fae5a}),
+     shirt=new THREE.MeshLambertMaterial({color:0x5a4a3a}),
+     pants=new THREE.MeshLambertMaterial({color:0x3a3f4a});
+ var legL=limb(.26,.9,.28,pants);legL.position.set(-.17,.9,0);g.add(legL);
+ var legR=limb(.26,.9,.28,pants);legR.position.set(.17,.9,0);g.add(legR);
+ var torsoG=new THREE.Group();torsoG.position.y=.9;g.add(torsoG);
+ var torso=new THREE.Mesh(new THREE.BoxGeometry(.68,.85,.38),shirt);
+ torso.position.y=.42;torso.castShadow=true;torsoG.add(torso);
+ var armL=limb(.2,.8,.22,skin);armL.position.set(-.46,.78,.05);torsoG.add(armL);
+ var armR=limb(.2,.8,.22,skin);armR.position.set(.46,.78,.05);torsoG.add(armR);
+ var head=new THREE.Mesh(new THREE.SphereGeometry(.3,14,12),skin);
+ head.position.y=1.12;head.castShadow=true;torsoG.add(head);
+ var eyeM=new THREE.MeshBasicMaterial({color:0xff2222});
+ [-1,1].forEach(function(sd){var e=new THREE.Mesh(new THREE.SphereGeometry(.055,7,6),eyeM);
+  e.position.set(sd*.11,1.18,.27);torsoG.add(e);});
+ var mouth=new THREE.Mesh(new THREE.BoxGeometry(.2,.07,.03),
+  new THREE.MeshBasicMaterial({color:0x2a1414}));
+ mouth.position.set(0,.97,.29);torsoG.add(mouth);
+ torsoG.rotation.x=.24; // jhuka hua
+ g.userData={legL:legL,legR:legR,armL:armL,armR:armR,torsoG:torsoG,head:head};
+ return g;}
+function buildMonster(){
+ var g=new THREE.Group();
+ var hide=new THREE.MeshLambertMaterial({color:0x6e3b8a}),
+     bellyM=new THREE.MeshLambertMaterial({color:0xc9a0dc}),
+     hornM=new THREE.MeshLambertMaterial({color:0xe8dcc0});
+ var legL=limb(.42,1.15,.46,hide);legL.position.set(-.36,1.15,0);g.add(legL);
+ var legR=limb(.42,1.15,.46,hide);legR.position.set(.36,1.15,0);g.add(legR);
+ var torsoG=new THREE.Group();torsoG.position.y=1.15;g.add(torsoG);
+ var torso=new THREE.Mesh(new THREE.SphereGeometry(.95,16,13),hide);
+ torso.scale.set(1,1.12,.82);torso.position.y=.95;torso.castShadow=true;torsoG.add(torso);
+ var belly=new THREE.Mesh(new THREE.SphereGeometry(.78,14,11),bellyM);
+ belly.scale.set(.82,1,.6);belly.position.set(0,.85,.38);torsoG.add(belly);
+ var armL=limb(.36,1.35,.38,hide);armL.position.set(-1.02,1.55,0);torsoG.add(armL);
+ var armR=limb(.36,1.35,.38,hide);armR.position.set(1.02,1.55,0);torsoG.add(armR);
+ [-1,1].forEach(function(sd){ // claws
+  for(var ci=-1;ci<=1;ci++){var claw=new THREE.Mesh(new THREE.ConeGeometry(.07,.34,6),hornM);
+   claw.position.set(sd*1.02+ci*.14,.12,.14);claw.rotation.x=2.5;torsoG.add(claw);}});
+ var head=new THREE.Mesh(new THREE.SphereGeometry(.58,16,13),hide);
+ head.position.y=2.25;head.castShadow=true;torsoG.add(head);
+ [-1,1].forEach(function(sd){ // seeng (horns)
+  var horn=new THREE.Mesh(new THREE.ConeGeometry(.16,.85,8),hornM);
+  horn.position.set(sd*.52,2.78,-.05);horn.rotation.z=sd*-.55;torsoG.add(horn);
+  var eye=new THREE.Mesh(new THREE.SphereGeometry(.09,8,7),
+   new THREE.MeshBasicMaterial({color:0xffcc00}));
+  eye.position.set(sd*.22,2.36,.52);torsoG.add(eye);});
+ var jaw=new THREE.Mesh(new THREE.BoxGeometry(.62,.2,.5),hide);
+ jaw.position.set(0,1.92,.3);torsoG.add(jaw);
+ for(var ti=-2;ti<=2;ti++){var tooth=new THREE.Mesh(new THREE.ConeGeometry(.055,.2,5),hornM);
+  tooth.position.set(ti*.13,1.78,.5);tooth.rotation.x=Math.PI;torsoG.add(tooth);}
+ var tailPivot=new THREE.Group();tailPivot.position.set(0,.45,-.7);torsoG.add(tailPivot);
+ var tail=new THREE.Mesh(new THREE.ConeGeometry(.22,1.7,8),hide);
+ tail.rotation.x=-1.9;tail.position.z=-.75;tailPivot.add(tail);
+ g.userData={legL:legL,legR:legR,armL:armL,armR:armR,torsoG:torsoG,head:head,jaw:jaw,tail:tailPivot};
+ return g;}
+function spawnEnemy(kind,homeX,homeZ){
+ var isM=kind==='monster';
+ var g=isM?buildMonster():buildZombie();
+ var sc=isM?rand(1.05,1.3):rand(.95,1.12);g.scale.setScalar(sc);
+ var x=homeX,z=homeZ,tries=0;
+ while(heightAt(x,z)<1.2&&tries<50){x=homeX+rand(-14,14);z=homeZ+rand(-14,14);tries++;}
+ g.position.set(x,heightAt(x,z),z);scene.add(g);
+ var label=nameSprite(isM?'👹 Monster':'🧟 Zombie');scene.add(label);
+ var bar=hpBarSprite();scene.add(bar);
+ var maxHp=isM?140:60;drawHpBar(bar,1,isM?'#c084fc':'#4ade80');
+ enemies.push({g:g,kind:kind,isM:isM,hp:maxHp,maxHp:maxHp,
+  homeX:x,homeZ:z,a:rand(0,6.28),state:'wander',stateT:rand(2,6),
+  spd:isM?rand(4.1,4.8):rand(2.7,3.5),aggroR:isM?34:27,atkR:isM?3.1:2.2,
+  dmg:isM?16:8,atkCd:0,ph:rand(0,6.28),walkPh:rand(0,6.28),flashT:0,
+  deadT:0,lungeT:0,label:label,bar:bar,labelY:(isM?4.15:2.75)*sc,sc:sc,
+  warned:false});}
+(function placeEnemies(){
+ var zc=[4,6,8,10][Q],mc=[2,3,4,5][Q];
+ var zHomes=[[0,-26],[-30,26],[34,-8],[-108,-78],[-92,-62],[102,78],[88,64],[24,44],[-120,-92],[112,92]];
+ var mHomes=[[-38,-30],[-118,-88],[108,66],[40,30],[-84,-58]];
+ for(var i=0;i<zc;i++)spawnEnemy('zombie',zHomes[i%zHomes.length][0],zHomes[i%zHomes.length][1]);
+ for(var j=0;j<mc;j++)spawnEnemy('monster',mHomes[j%mHomes.length][0],mHomes[j%mHomes.length][1]);
+})();
+function setHealthUI(){
+ document.getElementById('health').style.width=Math.max(0,playerHealth)+'%';
+ document.getElementById('healthTxt').textContent='❤️ '+Math.max(0,Math.round(playerHealth));}
+function hurtPlayer(dmg,fromX,fromZ){
+ if(!playing||playerHealth<=0)return;
+ playerHealth-=dmg;lastHurtAt=elapsed;dmgFlashV=1;shakeV=Math.min(1,shakeV+.55);
+ var dx=px-fromX,dz=pz-fromZ,dl=Math.hypot(dx,dz)||1;
+ velX+=dx/dl*5.5;velZ+=dz/dl*5.5; // dhakka
+ setHealthUI();
+ if(playerHealth<=0){
+  toast('💀 Tum haar gaye! Spawn par wapas bhej diya gaya');
+  playerHealth=100;px=6;pz=38;py=heightAt(px,pz);velX=velZ=0;setHealthUI();
+  enemies.forEach(function(e){e.state='wander';e.warned=false;});}
+ else if(playerHealth<=30)toast('⚠️ Health kam hai! Bhaago, thodi dair mein health wapas bharegi');}
+function doAttack(){
+ if(!playing||atkCd>0)return;
+ atkCd=.42;atkAnimT=.3;
+ var fx=Math.sin(faceA),fz=Math.cos(faceA),hitAny=false;
+ enemies.forEach(function(e){
+  if(e.deadT>0)return;
+  var dx=e.g.position.x-px,dz=e.g.position.z-pz,d=Math.hypot(dx,dz);
+  var reach=e.isM?4.1:3.4;
+  if(d<reach&&(d<1.4||(dx*fx+dz*fz)/(d||1)>.25)){
+   hitAny=true;e.hp-=20;e.flashT=.18;e.state='chase';
+   var kb=e.isM?2.2:4.2;
+   var nx=e.g.position.x+dx/(d||1)*kb,nz=e.g.position.z+dz/(d||1)*kb;
+   if(heightAt(nx,nz)>.45){e.g.position.x=nx;e.g.position.z=nz;}
+   drawHpBar(e.bar,e.hp/e.maxHp,e.isM?'#c084fc':'#4ade80');
+   if(e.hp<=0){e.deadT=22;kills++;
+    document.getElementById('kills').textContent='⚔️ Kills: '+kills;
+    toast(e.isM?'👹 Monster hara diya! +1 kill':'🧟 Zombie hara diya! +1 kill');}
+  }});
+ if(hitAny)shakeV=Math.min(1,shakeV+.18);}
+function updateEnemies(dt){
+ atkCd-=dt;atkAnimT-=dt;
+ if(dmgFlashV>0){dmgFlashV=Math.max(0,dmgFlashV-dt*1.6);
+  document.getElementById('dmgFlash').style.opacity=dmgFlashV*.9;}
+ if(playing&&playerHealth>0&&playerHealth<100&&elapsed-lastHurtAt>6){
+  playerHealth=Math.min(100,playerHealth+dt*4.5);setHealthUI();}
+ enemies.forEach(function(e){
+  var p=e.g.position,u=e.g.userData;
+  if(e.deadT>0){ // gira hua, phir ghayab, phir ghar par wapas
+   e.deadT-=dt;
+   e.g.rotation.x=lerp(e.g.rotation.x,-Math.PI/2,1-Math.exp(-dt*5));
+   if(e.deadT<20.5)p.y=heightAt(p.x,p.z)-Math.max(0,(20.5-e.deadT))*.35;
+   e.label.visible=false;e.bar.visible=false;
+   if(e.deadT<=0){e.hp=e.maxHp;e.g.rotation.x=0;
+    p.set(e.homeX,heightAt(e.homeX,e.homeZ),e.homeZ);
+    e.state='wander';e.warned=false;e.label.visible=true;e.bar.visible=true;
+    drawHpBar(e.bar,1,e.isM?'#c084fc':'#4ade80');}
+   return;}
+  var dxp=px-p.x,dzp=pz-p.z,distP=Math.hypot(dxp,dzp);
+  e.atkCd-=dt;e.lungeT-=dt;e.flashT-=dt;
+  var playerInWater=heightAt(px,pz)<-.4;
+  if(playing&&distP<e.aggroR&&!playerInWater){
+   if(e.state!=='chase'&&!e.warned){e.warned=true;
+    toast(e.isM?'👹 Monster ne tumhein dekh liya!':'🧟 Zombie tumhari taraf aa raha hai!');}
+   e.state='chase';
+  }else if(e.state==='chase'&&(distP>e.aggroR*1.7||playerInWater||!playing)){
+   e.state='return';e.warned=false;}
+  var spd=0,wantA=e.a;
+  if(e.state==='chase'){
+   wantA=Math.atan2(dxp,dzp);
+   if(distP>e.atkR)spd=e.spd;
+   else if(e.atkCd<=0){e.atkCd=e.isM?1.25:1.05;e.lungeT=.32;
+    hurtPlayer(e.dmg,p.x,p.z);}
+  }else if(e.state==='return'){
+   var hx=e.homeX-p.x,hz=e.homeZ-p.z;
+   if(Math.hypot(hx,hz)<2.5){e.state='wander';e.stateT=rand(2,6);}
+   else{wantA=Math.atan2(hx,hz);spd=e.spd*.62;}
+  }else{ // wander ghar ke aas paas
+   e.stateT-=dt;
+   if(e.stateT<=0){e.stateT=rand(2.5,6);
+    e.a=Math.atan2(e.homeX-p.x,e.homeZ-p.z)+rand(-1.6,1.6);}
+   wantA=e.a;spd=e.spd*.34;}
+  var diff=((wantA-e.a+Math.PI*3)%(Math.PI*2))-Math.PI;
+  e.a+=diff*(1-Math.exp(-dt*(e.isM?2.6:2.1)));
+  if(spd>0){
+   var nx=p.x+Math.sin(e.a)*spd*dt,nz=p.z+Math.cos(e.a)*spd*dt;
+   if(heightAt(nx,nz)>.42){p.x=nx;p.z=nz;}
+   else if(e.state!=='chase'){e.a+=2.2*dt;}
+   e.walkPh+=dt*(e.isM?5.2:4.4);}
+  var bob=Math.abs(Math.sin(e.walkPh))*(e.isM?.13:.07);
+  var lunge=e.lungeT>0?Math.sin((.32-e.lungeT)/.32*Math.PI)*(e.isM?.85:.6):0;
+  p.y=heightAt(p.x,p.z)+bob;
+  p.x-=(e.loX||0);p.z-=(e.loZ||0);
+  e.loX=Math.sin(e.a)*lunge*.4;e.loZ=Math.cos(e.a)*lunge*.4;
+  p.x+=e.loX;p.z+=e.loZ;
+  e.g.rotation.y=e.a+Math.sin(elapsed*(e.isM?1.4:2.2)+e.ph)*(e.isM?.05:.09);
+  // animation: taangein, baazu, sar, dum
+  var sw=spd>0?Math.sin(e.walkPh):0;
+  u.legL.rotation.x=sw*(e.isM?.62:.55);u.legR.rotation.x=-sw*(e.isM?.62:.55);
+  if(e.isM){
+   var raise=e.state==='chase'?.85:.25;
+   u.armL.rotation.x=lerp(u.armL.rotation.x,-raise+sw*.35,1-Math.exp(-dt*5))-lunge*.9;
+   u.armR.rotation.x=lerp(u.armR.rotation.x,-raise-sw*.35,1-Math.exp(-dt*5))-lunge*.9;
+   u.armL.rotation.z=.28;u.armR.rotation.z=-.28;
+   u.torsoG.rotation.x=.1+Math.sin(elapsed*2.1+e.ph)*.045+lunge*.35;
+   if(u.jaw)u.jaw.position.y=1.92-(e.state==='chase'?.1+Math.abs(Math.sin(elapsed*6+e.ph))*.09:.02);
+   if(u.tail)u.tail.rotation.y=Math.sin(elapsed*2.6+e.ph)*.5;
+  }else{ // zombie: baazu aage, ladkhadati chaal
+   var reach2=e.state==='chase'?-1.45:-1.15;
+   u.armL.rotation.x=reach2+Math.sin(elapsed*2.7+e.ph)*.16-lunge*1.1;
+   u.armR.rotation.x=reach2+Math.cos(elapsed*2.3+e.ph)*.16-lunge*1.1;
+   u.armL.rotation.z=.12+Math.sin(elapsed*1.9+e.ph)*.1;
+   u.armR.rotation.z=-.12-Math.cos(elapsed*1.7+e.ph)*.1;
+   u.torsoG.rotation.z=Math.sin(e.walkPh*.5)*.09;
+   u.head.rotation.z=.24+Math.sin(elapsed*1.3+e.ph)*.1;}
+  // hit flash
+  var fl=e.flashT>0;
+  e.g.traverse(function(o){if(o.isMesh&&o.material&&o.material.emissive)
+   o.material.emissive.setHex(fl?0xaa1111:0x000000);});
+  e.label.position.set(p.x,p.y+e.labelY,p.z);
+  e.bar.position.set(p.x,p.y+e.labelY-.55,p.z);
+  e.bar.visible=e.hp<e.maxHp;
+ });}
+
 // ---------- player (animated character + procedural fallback) ----------
 var player=new THREE.Group();scene.add(player);
 var procParts={};
@@ -497,7 +722,8 @@ var camYaw=.65,camPitch=.42,camDist=13,camDistT=13,lastCamDrag=-9;
 var camPos=null,camLook=null,playing=false,playerName='Player';
 var keys={};
 addEventListener('keydown',function(e){keys[e.code]=true;
- if(e.code==='Space'){jumpBuffer=.14;e.preventDefault();}});
+ if(e.code==='Space'){jumpBuffer=.14;e.preventDefault();}
+ if(e.code==='KeyF'&&!e.repeat)doAttack();});
 addEventListener('keyup',function(e){keys[e.code]=false;});
 var dragging=false,lastX=0,lastY=0;
 renderer.domElement.addEventListener('pointerdown',function(e){
@@ -549,6 +775,8 @@ renderer.domElement.addEventListener('touchend',camTouchEnd);
 renderer.domElement.addEventListener('touchcancel',camTouchEnd);
 document.getElementById('jumpBtn').addEventListener('touchstart',function(e){
  e.preventDefault();jumpBuffer=.14;},{passive:false});
+document.getElementById('atkBtn').addEventListener('touchstart',function(e){
+ e.preventDefault();doAttack();},{passive:false});
 
 // ---------- HUD / overlay / minimap ----------
 var toastTimer=null;
@@ -560,8 +788,8 @@ document.getElementById('playBtn').addEventListener('click',function(){
  playerName=(document.getElementById('nameIn').value||'Player').trim()||'Player';
  localStorage.setItem('zyvira_gfx',document.getElementById('gfxSel').value);
  document.getElementById('overlay').style.display='none';playing=true;
- document.getElementById('sub').textContent=playerName+' • 3 Islands • Phase 3';
- toast('🏝️ Khush Aamdeed '+playerName+'! Pul se doosre islands par jao');});
+ document.getElementById('sub').textContent=playerName+' • 3 Islands • Phase 4';
+ toast('🏝️ Khush Aamdeed '+playerName+'! Zombies se bachna — F dabaa kar attack karo ⚔️');});
 var mm=document.getElementById('minimap').getContext('2d');
 function drawMinimap(){
  mm.clearRect(0,0,264,264);
@@ -573,6 +801,10 @@ function drawMinimap(){
  ISLANDS.forEach(function(I){mm.beginPath();
   mm.fillStyle='#e8d29a';mm.arc(mx(I.x),mz(I.z),I.r*.62,0,6.3);mm.fill();
   mm.beginPath();mm.fillStyle='#2f7d26';mm.arc(mx(I.x),mz(I.z),I.r*.5,0,6.3);mm.fill();});
+ enemies.forEach(function(e){if(e.deadT>0)return;
+  mm.beginPath();mm.fillStyle=e.state==='chase'?'#ff2222':'rgba(255,90,60,.75)';
+  var rr=e.state==='chase'?5+Math.sin(elapsed*7)*1.6:4;
+  mm.arc(mx(e.g.position.x),mz(e.g.position.z),rr,0,6.3);mm.fill();});
  mm.beginPath();mm.fillStyle='#ff5e8a';mm.arc(mx(px),mz(pz),6,0,6.3);mm.fill();
  mm.lineWidth=2.5;mm.strokeStyle='#fff';mm.stroke();
  mm.fillStyle='#fff';mm.font='bold 17px system-ui';mm.fillText('N',124,22);
@@ -597,7 +829,7 @@ function animate(){
   b.rotation.y=-a+(u.sp>0?0:Math.PI);
   var flap=Math.sin(elapsed*9+u.ph)*.65;u.w1.rotation.z=flap;u.w2.rotation.z=-flap;});
 
- updateFish(dt);updateAnimals(dt);updateButterflies(dt);
+ updateFish(dt);updateAnimals(dt);updateButterflies(dt);updateEnemies(dt);
  if(playing){
   var ix=0,iz=0;
   if(keys.KeyW||keys.ArrowUp)iz-=1;if(keys.KeyS||keys.ArrowDown)iz+=1;
@@ -638,9 +870,11 @@ function animate(){
    else if(py>groundY+.05)onGround=false;
   }
   var swing=(movingNow&&onGround)?Math.sin(walkPh)*Math.min(.85,.25+curSpeed*.06):0;
+  if(atkAnimT>0)swing=swing; // attack pose neeche arm par lagega
   if(procParts.legL){procParts.legL.rotation.x=swing;procParts.legR.rotation.x=-swing;
    procParts.armL.rotation.x=swimming?Math.sin(elapsed*5)*.9:-swing;
    procParts.armR.rotation.x=swimming?-Math.sin(elapsed*5)*.9:swing;
+   if(atkAnimT>0)procParts.armR.rotation.x=-2.6+Math.sin((.3-atkAnimT)/.3*Math.PI)*2.9;
    if(!onGround&&!swimming){procParts.legL.rotation.x=.45;procParts.legR.rotation.x=-.3;
     procParts.armL.rotation.x=-2.4;procParts.armR.rotation.x=-2.4;}}
   var bob=(movingNow&&onGround)?Math.abs(Math.sin(walkPh))*.07*Math.min(1,curSpeed/6):0;
@@ -671,7 +905,11 @@ function animate(){
  camPos.x+=(cx-camPos.x)*cb;camPos.y+=(cy-camPos.y)*cb;camPos.z+=(cz-camPos.z)*cb;
  camPos.y=Math.max(camPos.y,heightAt(camPos.x,camPos.z)+.9,1.4);
  camLook.x+=(px-camLook.x)*lb;camLook.y+=((py+2.1)-camLook.y)*lb;camLook.z+=(pz-camLook.z)*lb;
- camera.position.copy(camPos);camera.lookAt(camLook);
+ camera.position.copy(camPos);
+ if(shakeV>0){shakeV=Math.max(0,shakeV-dt*2.4);
+  camera.position.x+=rand(-1,1)*shakeV*.32;
+  camera.position.y+=rand(-1,1)*shakeV*.26;}
+ camera.lookAt(camLook);
  // shadow camera follows player (snapped to reduce shimmer)
  sun.position.set(Math.round(px/4)*4+sunDir.x*180,sunDir.y*180,Math.round(pz/4)*4+sunDir.z*180);
  sun.target.position.set(Math.round(px/4)*4,0,Math.round(pz/4)*4);
