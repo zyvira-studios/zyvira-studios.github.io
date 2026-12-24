@@ -13,3 +13,18 @@ deer.glb        Deer (animated) https://poly.pizza/m/tQdzbZ1Cmw
 chest.glb       Treasure Chest https://poly.pizza/m/O72u4Drp8k
 boat.glb        Sail Ship/Boat https://poly.pizza/m/cIzO4MBPqI
 coin.glb        Coin           https://poly.pizza/m/QHZtj94fvh
+
+Added 2026-12-24 (all Quaternius, CC0 1.0 Public Domain, via Poly Pizza):
+fox.glb         Fox (animated)          Quaternius  CC0 1.0  https://poly.pizza/m/Bc97C66HKi
+wolf.glb        Wolf (animated)         Quaternius  CC0 1.0  https://poly.pizza/m/P1gU3Qkr9r
+rabbit.glb      Bunny (animated)        Quaternius  CC0 1.0  https://poly.pizza/m/irZjWFARyl
+hut.glb         Hut                     Quaternius  CC0 1.0  https://poly.pizza/m/4MJWbyd6vw
+fence.glb       Fence                   Quaternius  CC0 1.0  https://poly.pizza/m/e02PFKKhbr
+bridge.glb      Small Bridge            Quaternius  CC0 1.0  https://poly.pizza/m/j4KsIuJYnq
+barrel.glb      Barrel                  Quaternius  CC0 1.0  https://poly.pizza/m/ONdghDBByN
+crate.glb       Crate                   Quaternius  CC0 1.0  https://poly.pizza/m/3VGWnZPXmG
+campfire.glb    Bonfire                 Quaternius  CC0 1.0  https://poly.pizza/m/Azj9hJwwwG
+mushroom.glb    Mushroom                Quaternius  CC0 1.0  https://poly.pizza/m/db1tjMhmiA
+flower.glb      Flowers                 Quaternius  CC0 1.0  https://poly.pizza/m/NBUxHir6FJ
+bush.glb        Bush                    Quaternius  CC0 1.0  https://poly.pizza/m/ooG6CkLyE8
+pine.glb        Pine                    Quaternius  CC0 1.0  https://poly.pizza/m/igSu0cPoBz
