@@ -64,6 +64,13 @@ input[type=text]{width:100%;background:#0b0e1a;border:1px solid #3b3f6e;color:#f
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1e1b4b;border:1px solid #a855f7;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;z-index:99;display:none;max-width:92vw;text-align:center}
 .bottomnav{display:none}
 .hidden{display:none!important}
+.dlbar{background:#23264a;border-radius:999px;height:12px;overflow:hidden;margin:4px 0}
+.dlbar div{height:100%;background:linear-gradient(90deg,#059669,#38bdf8);transition:width .25s}
+.dlmeta{font-size:12px;color:#9ca3af;line-height:1.5}
+.dlrow{display:flex;gap:12px;align-items:center;background:#151830;border:1px solid #2b2f55;border-radius:14px;padding:14px;margin-bottom:10px;flex-wrap:wrap}
+.dlrow .ic{font-size:34px}
+.dlrow .grow{flex:1;min-width:180px}
+.sizebadge{font-size:11px;color:#7dd3fc;background:#0c2233;border:1px solid #155e75;border-radius:6px;padding:2px 7px;font-weight:700}
 footer{text-align:center;color:#6b7280;font-size:12px;padding:24px}
 @media(max-width:700px){
   .nav{display:none}
@@ -80,6 +87,7 @@ footer{text-align:center;color:#6b7280;font-size:12px;padding:24px}
   <nav class="nav">
     <button data-tab="store" class="active" onclick="showTab('store')">🛒 Store</button>
     <button data-tab="library" onclick="showTab('library')">🎮 Library</button>
+    <button data-tab="downloads" onclick="showTab('downloads')">⬇️ Downloads</button>
     <button data-tab="profile" onclick="showTab('profile')">👤 Profile</button>
     <button data-tab="settings" onclick="showTab('settings')">⚙️ Graphics</button>
   </nav>
@@ -94,6 +102,7 @@ footer{text-align:center;color:#6b7280;font-size:12px;padding:24px}
       <h1>🏝️ Zyvira Island — Multiplayer Open World</h1>
       <p>Apni <b>Zyvira ID</b> banao Google se, username rakho, aur saari Zyvira games ek hi jagah khelo aur download karo. Games tumhare phone/PC ke GPU (graphics chip) se chalti hain — jitna acha phone, utni best quality.</p>
       <p style="margin-top:12px"><button class="btn green" onclick="playGame('zyvira-island.html')">▶ Abhi Khelo</button>
+      <button class="btn" id="heroDlBtn" onclick="startDownload('island')">⬇️ Island Download Karo (~12.3 MB)</button>
       <button class="btn secondary" onclick="showTab('profile')">👤 Zyvira ID Banao</button></p>
     </div>
     <h2 class="section-title">🎮 Games &amp; Apps</h2>
@@ -105,6 +114,17 @@ footer{text-align:center;color:#6b7280;font-size:12px;padding:24px}
     <h2 class="section-title">🎮 Meri Library</h2>
     <div id="libraryEmpty" class="panel"><p>Library khaali hai. Store se kisi game par <b>➕ Library</b> dabao, wo yahan aa jayegi.</p></div>
     <div class="grid" id="libraryGrid"></div>
+  </section>
+
+  <!-- DOWNLOADS -->
+  <section id="tab-downloads" class="hidden">
+    <h2 class="section-title">⬇️ Downloads</h2>
+    <div class="panel">
+      <p>Games yahan <b>app ke andar download</b> hoti hain — bilkul Steam ki tarah. Download ke baad game is device ke <b>cache mein save</b> ho jati hai, phir internet slow ho ya band ho to bhi game jaldi khulti hai (multiplayer ke liye internet phir bhi chahiye hoga).</p>
+      <p class="hint" id="dlStorage" style="margin-top:8px"></p>
+      <p class="hint warn" id="dlCacheWarn"></p>
+    </div>
+    <div id="downloadsList"></div>
   </section>
 
   <!-- PROFILE -->
@@ -151,6 +171,7 @@ footer{text-align:center;color:#6b7280;font-size:12px;padding:24px}
 <nav class="bottomnav">
   <button data-tab="store" class="active" onclick="showTab('store')">🛒<br>Store</button>
   <button data-tab="library" onclick="showTab('library')">🎮<br>Library</button>
+  <button data-tab="downloads" onclick="showTab('downloads')">⬇️<br>Downloads</button>
   <button data-tab="profile" onclick="showTab('profile')">👤<br>Profile</button>
   <button data-tab="settings" onclick="showTab('settings')">⚙️<br>Graphics</button>
 </nav>
@@ -170,11 +191,11 @@ const firebaseConfig = {
   appId: "1:971693604198:web:b8656f1166e1b60a0ddca7"
 };
 var GAMES=[
- {id:'island',name:'Zyvira Island',tag:'MULTIPLAYER OPEN WORLD',icon:'🏝️',grad:'linear-gradient(135deg,#065f46,#0ea5e9)',desc:'Open world island — jungle, janwar, machhliyan, coins. Doston ke saath online khelo.',play:'zyvira-island.html',download:null},
- {id:'survival',name:'Zyvira Survival',tag:'SURVIVAL',icon:'🌲',grad:'linear-gradient(135deg,#14532d,#65a30d)',desc:'Jungle mein survive karo — resources ikatthe karo aur zinda raho.',play:'game-survival.html',download:null},
- {id:'neon',name:'Zyvira Neon Strike',tag:'SHOOTER',icon:'🔫',grad:'linear-gradient(135deg,#4c1d95,#db2777)',desc:'Neon sheher mein tez shooter action.',play:'game-neon-strike.html',download:null},
- {id:'friendsconnect',name:'FriendsConnect',tag:'SOCIAL APP',icon:'💬',grad:'linear-gradient(135deg,#1e3a8a,#7c3aed)',desc:'Doston se chat, voice/video call — encrypted messages ke saath.',play:'friendsconnect.html',download:'FriendsConnect.apk'},
- {id:'noor',name:'Noor Library',tag:'ISLAMIC APP',icon:'📖',grad:'linear-gradient(135deg,#1e1b4b,#9333ea)',desc:'Complete Quran tarjume ke saath, Hadith, Tafseer, Duayein — Urdu/English.',play:'noor-library.html',download:'NoorLibrary.apk'}
+ {id:'island',name:'Zyvira Island',tag:'MULTIPLAYER OPEN WORLD',icon:'🏝️',grad:'linear-gradient(135deg,#065f46,#0ea5e9)',desc:'Open world island — jungle, janwar, machhliyan, coins. Doston ke saath online khelo.',play:'zyvira-island.html',download:null,assets:[{u:'zyvira-island.html',s:99523},{u:'models/barrel.glb',s:75512},{u:'models/boat.glb',s:214464},{u:'models/bridge.glb',s:72792},{u:'models/bush.glb',s:131172},{u:'models/campfire.glb',s:30592},{u:'models/character.glb',s:1944116},{u:'models/chest.glb',s:95736},{u:'models/coin.glb',s:13812},{u:'models/crate.glb',s:35812},{u:'models/deer.glb',s:1044172},{u:'models/fence.glb',s:10616},{u:'models/fern.glb',s:692724},{u:'models/flower.glb',s:372664},{u:'models/fox.glb',s:960228},{u:'models/hut.glb',s:36276},{u:'models/mushroom.glb',s:10288},{u:'models/palm-small.glb',s:118032},{u:'models/palm.glb',s:115980},{u:'models/pine.glb',s:2147312},{u:'models/rabbit.glb',s:538360},{u:'models/rock.glb',s:28992},{u:'models/tree.glb',s:2540428},{u:'models/wolf.glb',s:986712},{u:'models/LICENSES.txt',s:2186}]},
+ {id:'survival',name:'Zyvira Survival',tag:'SURVIVAL',icon:'🌲',grad:'linear-gradient(135deg,#14532d,#65a30d)',desc:'Jungle mein survive karo — resources ikatthe karo aur zinda raho.',play:'game-survival.html',download:null,assets:[{u:'game-survival.html',s:30561}]},
+ {id:'neon',name:'Zyvira Neon Strike',tag:'SHOOTER',icon:'🔫',grad:'linear-gradient(135deg,#4c1d95,#db2777)',desc:'Neon sheher mein tez shooter action.',play:'game-neon-strike.html',download:null,assets:[{u:'game-neon-strike.html',s:37220}]},
+ {id:'friendsconnect',name:'FriendsConnect',tag:'SOCIAL APP',icon:'💬',grad:'linear-gradient(135deg,#1e3a8a,#7c3aed)',desc:'Doston se chat, voice/video call — encrypted messages ke saath.',play:'friendsconnect.html',download:'FriendsConnect.apk',assets:[{u:'friendsconnect.html',s:9861}]},
+ {id:'noor',name:'Noor Library',tag:'ISLAMIC APP',icon:'📖',grad:'linear-gradient(135deg,#1e1b4b,#9333ea)',desc:'Complete Quran tarjume ke saath, Hadith, Tafseer, Duayein — Urdu/English.',play:'noor-library.html',download:'NoorLibrary.apk',assets:[{u:'noor-library.html',s:134978}]}
 ];
 var currentUser=null,myProfile=null,db=null,auth=null;
 try{
@@ -187,11 +208,12 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.style.display='block';s
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
 function showTab(tab){
-  ['store','library','profile','settings'].forEach(function(t){
+  ['store','library','downloads','profile','settings'].forEach(function(t){
     $('tab-'+t).classList.toggle('hidden',t!==tab);
   });
   document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab);});
   if(tab==='library')renderLibrary();
+  if(tab==='downloads')renderDownloads();
   window.scrollTo(0,0);
 }
 
@@ -207,14 +229,36 @@ function toggleLibrary(id){
   else{lib.push(id);toast('✅ Library mein add ho gaya');addXp(10);}
   setLibrary(lib);renderStore();renderLibrary();
 }
+function gameSize(g){return g.assets.reduce(function(a,x){return a+x.s;},0);}
+function fmtMB(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(0)+' KB';return (b/1048576).toFixed(1)+' MB';}
+function dlButtons(g){
+  var st=dlState[g.id]||{status:'idle'};
+  var apk=g.download?'<a class="btn secondary" href="'+g.download+'" download>📱 APK Download</a>':'';
+  if(st.status==='done')
+    return '<div class="dlmeta"><span class="ok">✅ Downloaded</span> • '+fmtMB(gameSize(g))+' • offline bhi chalegi (multiplayer ke liye internet chahiye)</div>'
+      +'<div class="card-actions"><button class="btn green" onclick="playGame(\''+g.play+'\')">▶ Play</button>'+apk
+      +'<button class="btn secondary" onclick="deleteDownload(\''+g.id+'\')">🗑️ Delete</button></div>';
+  if(st.status==='downloading'||st.status==='queued'){
+    var pct=st.status==='queued'?0:Math.min(100,Math.round((st.got||0)/gameSize(g)*100));
+    var meta=st.status==='queued'?'⏳ Queue mein hai…'
+      :pct+'% • '+fmtMB(st.got||0)+' / '+fmtMB(gameSize(g))+(st.speed?' • '+fmtMB(st.speed)+'/s':'')+(st.eta?' • ~'+st.eta+'s baqi':'');
+    return '<div class="dlbar"><div style="width:'+pct+'%"></div></div><div class="dlmeta">⬇️ '+meta+'</div>'
+      +'<div class="card-actions"><button class="btn secondary" onclick="cancelDownload(\''+g.id+'\')">✖ Cancel</button></div>';
+  }
+  if(st.status==='error')
+    return '<div class="dlmeta"><span class="err">❌ Download ruk gaya'+(st.error?': '+esc(st.error):'')+'</span></div>'
+      +'<div class="card-actions"><button class="btn green" onclick="playGame(\''+g.play+'\')">▶ Play</button>'
+      +'<button class="btn" onclick="startDownload(\''+g.id+'\')">🔄 Dobara Download Karo</button>'+apk+'</div>';
+  return '<div class="card-actions"><button class="btn green" onclick="playGame(\''+g.play+'\')">▶ Play</button>'
+    +'<button class="btn" onclick="startDownload(\''+g.id+'\')">⬇️ Download ('+fmtMB(gameSize(g))+')</button>'+apk+'</div>';
+}
 function gameCard(g){
   var inLib=getLibrary().indexOf(g.id)>=0;
-  var dl=g.download?'<a class="btn secondary" href="'+g.download+'" download>⬇️ APK Download</a>':'';
   return '<div class="card"><div class="cover" style="background:'+g.grad+'"><span class="tag">'+g.tag+'</span>'+g.icon+'</div>'
-    +'<div class="card-body"><h3>'+esc(g.name)+'</h3><p>'+esc(g.desc)+'</p>'
-    +'<div class="card-actions"><button class="btn green" onclick="playGame(\''+g.play+'\')">▶ Play</button>'+dl
-    +'<button class="btn secondary" onclick="toggleLibrary(\''+g.id+'\')">'+(inLib?'✓ Library mein hai':'➕ Library')+'</button>'
-    +'</div></div></div>';
+    +'<div class="card-body"><h3>'+esc(g.name)+' <span class="sizebadge">'+fmtMB(gameSize(g))+'</span></h3><p>'+esc(g.desc)+'</p>'
+    +dlButtons(g)
+    +'<div class="card-actions"><button class="btn secondary" onclick="toggleLibrary(\''+g.id+'\')">'+(inLib?'✓ Library mein hai':'➕ Library')+'</button></div>'
+    +'</div></div>';
 }
 function renderStore(){$('storeGrid').innerHTML=GAMES.map(gameCard).join('');}
 function renderLibrary(){
@@ -397,7 +441,130 @@ document.addEventListener('input',function(e){
   msg.innerHTML='<span class="ok">✓ Format theek hai — ID banate waqt availability confirm hogi</span>';
 });
 
-renderStore();renderLibrary();initGfx();deviceInfo();renderAuthArea();
+
+/* ---------- In-app Downloads (Steam style, Cache Storage) ---------- */
+var DL_CACHE='zyvira-games-v1';
+var dlState={}, dlQueue=[], dlActive=null, dlAbort=null, dlRenderTimer=0;
+function dlRecords(){try{return JSON.parse(localStorage.getItem('zyvira_downloads')||'{}');}catch(e){return{};}}
+function saveDlRecord(id,rec){var r=dlRecords();if(rec)r[id]=rec;else delete r[id];localStorage.setItem('zyvira_downloads',JSON.stringify(r));}
+function cacheAvailable(){return ('caches' in window);}
+function refreshDlUI(){
+  var now=Date.now(); if(now-dlRenderTimer<300)return; dlRenderTimer=now;
+  renderStore(); renderLibrary(); renderDownloads();
+  var isl=dlState['island'],hb=document.getElementById('heroDlBtn');
+  if(hb&&isl){
+    if(isl.status==='done')hb.textContent='✅ Island Downloaded hai';
+    else if(isl.status==='downloading')hb.textContent='⬇️ Download ho raha hai… '+Math.min(100,Math.round((isl.got||0)/12318501*100))+'%';
+    else if(isl.status==='queued')hb.textContent='⏳ Queue mein hai…';
+  }
+}
+function renderDownloads(){
+  var list=document.getElementById('downloadsList'); if(!list)return;
+  var recs=dlRecords(), total=0;
+  GAMES.forEach(function(g){if(recs[g.id])total+=recs[g.id].size||gameSize(g);});
+  var st=document.getElementById('dlStorage');
+  if(st)st.innerHTML='💾 Downloaded games kul: <b>'+fmtMB(total)+'</b> is device ke cache mein save hain.';
+  var warn=document.getElementById('dlCacheWarn');
+  if(warn&&!cacheAvailable())warn.textContent='⚠️ Is browser/app mein cache download available nahi hai — games online Play hongi, ya APK download kar lo jahan option hai.';
+  list.innerHTML=GAMES.map(function(g){
+    var s2=dlState[g.id]||{status:'idle'};
+    var status=s2.status==='done'?'<span class="ok">✅ Downloaded</span>'+(recs[g.id]?' • '+new Date(recs[g.id].date).toLocaleDateString():'')
+      :s2.status==='downloading'?'⬇️ Download ho raha hai…'
+      :s2.status==='queued'?'⏳ Queue mein hai'
+      :s2.status==='error'?'<span class="err">❌ Ruk gaya — dobara try karo</span>'
+      :'Abhi download nahi hui';
+    return '<div class="dlrow"><div class="ic">'+g.icon+'</div><div class="grow"><b>'+esc(g.name)+'</b> <span class="sizebadge">'+fmtMB(gameSize(g))+'</span>'
+      +'<div class="dlmeta">'+status+'</div>'+dlButtons(g)+'</div></div>';
+  }).join('');
+}
+function startDownload(id){
+  var g=GAMES.filter(function(x){return x.id===id;})[0]; if(!g)return;
+  if(!cacheAvailable()){toast('⚠️ Is app/browser mein download cache available nahi — APK wala option use karo ya online khelo');return;}
+  var st=dlState[id];
+  if(st&&(st.status==='downloading'||st.status==='queued'||st.status==='done')){showTab('downloads');return;}
+  dlState[id]={status:'queued',got:0};
+  dlQueue.push(id);
+  toast('⬇️ '+g.name+' download queue mein lag gayi');
+  refreshDlUI(); processDlQueue();
+}
+function cancelDownload(id){
+  dlQueue=dlQueue.filter(function(x){return x!==id;});
+  if(dlActive===id&&dlAbort)dlAbort.abort();
+  else{dlState[id]={status:'idle'};refreshDlUI();}
+}
+async function processDlQueue(){
+  if(dlActive||!dlQueue.length)return;
+  var id=dlQueue.shift(); dlActive=id;
+  var g=GAMES.filter(function(x){return x.id===id;})[0];
+  var total=gameSize(g), got=0, startT=Date.now();
+  dlState[id]={status:'downloading',got:0}; refreshDlUI();
+  dlAbort=('AbortController' in window)?new AbortController():null;
+  try{
+    var cache=await caches.open(DL_CACHE);
+    for(var i=0;i<g.assets.length;i++){
+      var a=g.assets[i];
+      var res=await fetch(a.u,{signal:dlAbort?dlAbort.signal:undefined});
+      if(!res.ok)throw new Error(a.u+' ('+res.status+')');
+      var blob;
+      if(res.body&&res.body.getReader){
+        var reader=res.body.getReader(),chunks=[];
+        while(true){
+          var part=await reader.read(); if(part.done)break;
+          chunks.push(part.value); got+=part.value.length;
+          var secs=(Date.now()-startT)/1000;
+          dlState[id].got=got;
+          dlState[id].speed=secs>1?got/secs:0;
+          dlState[id].eta=dlState[id].speed?Math.max(1,Math.round((total-got)/dlState[id].speed)):0;
+          refreshDlUI();
+        }
+        blob=new Blob(chunks,{type:res.headers.get('content-type')||'application/octet-stream'});
+      }else{
+        blob=await res.blob(); got+=a.s; dlState[id].got=got; refreshDlUI();
+      }
+      await cache.put(a.u,new Response(blob,{headers:{'Content-Type':blob.type||'application/octet-stream'}}));
+    }
+    dlState[id]={status:'done',got:total};
+    saveDlRecord(id,{date:new Date().toISOString(),size:total,files:g.assets.length});
+    toast('✅ '+g.name+' download ho gayi! Ab offline bhi chalegi');
+    addXp(15);
+  }catch(e){
+    if(e&&e.name==='AbortError'){dlState[id]={status:'idle'};toast('Download cancel ho gaya');}
+    else{dlState[id]={status:'error',error:(e&&e.message)||'internet masla'};toast('❌ '+g.name+' download ruk gaya — dobara try karo');}
+  }
+  dlActive=null; dlAbort=null; dlRenderTimer=0; refreshDlUI(); processDlQueue();
+}
+async function deleteDownload(id){
+  var g=GAMES.filter(function(x){return x.id===id;})[0]; if(!g)return;
+  try{
+    if(cacheAvailable()){
+      var cache=await caches.open(DL_CACHE);
+      for(var i=0;i<g.assets.length;i++)await cache.delete(g.assets[i].u);
+    }
+  }catch(e){}
+  saveDlRecord(id,null);
+  dlState[id]={status:'idle'};
+  toast('🗑️ '+g.name+' download delete ho gaya, jagah khaali ho gayi');
+  dlRenderTimer=0; refreshDlUI();
+}
+async function initDownloads(){
+  var recs=dlRecords();
+  for(var i=0;i<GAMES.length;i++){
+    var g=GAMES[i];
+    if(!recs[g.id]){dlState[g.id]={status:'idle'};continue;}
+    var ok=false;
+    try{
+      if(cacheAvailable()){
+        var cache=await caches.open(DL_CACHE);
+        ok=!!(await cache.match(g.play));
+      }
+    }catch(e){}
+    if(ok)dlState[g.id]={status:'done',got:gameSize(g)};
+    else{saveDlRecord(g.id,null);dlState[g.id]={status:'idle'};}
+  }
+  dlRenderTimer=0; refreshDlUI();
+}
+
+renderStore();renderLibrary();renderDownloads();initDownloads();initGfx();deviceInfo();renderAuthArea();
 if(auth)auth.onAuthStateChanged(onUserChanged);
 </script>
 </body>
