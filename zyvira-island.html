@@ -77,8 +77,8 @@
 <input id="teamCodeInput" maxlength="4" placeholder="TEAM" style="margin-bottom:14px" title="Team code (optional) — doston ke saath khelo">
 <p style="font-size:12px;opacity:.85;margin:-6px 0 12px">👥 Team code likho ya khali chhoro — game mein 📜 missions aur 👥 team button bhi hain</p>
 <button id="playBtn">▶ Play Online</button>
-<p style="font-size:13px;opacity:.95;margin-top:12px">🆕 <b>v7:</b> 🎮 Controls fix (smooth camera + joystick), 🦊 lomri, 🐺 bheriya, 🐰 khargosh, jhonpriyan, pul aur bohat naye free 3D models!</p>
-<p style="font-size:13px;opacity:.85;margin-top:14px">PC: WASD + mouse drag &nbsp;•&nbsp; Mobile: joystick + JUMP button</p><p style="font-size:11px;opacity:.6;margin-top:8px">3D models: Quaternius (CC0) via Poly Pizza</p></div>
+<p style="font-size:13px;opacity:.95;margin-top:12px">🆕 <b>v8:</b> 🌳 Best graphics wale naye darakht — oak, birch, willow, cherry, spruce aur maple (free CC0 models), jungle aur ghana!</p>
+<p style="font-size:13px;opacity:.85;margin-top:14px">PC: WASD + mouse drag &nbsp;•&nbsp; Mobile: joystick + JUMP button</p><p style="font-size:11px;opacity:.6;margin-top:8px">3D models: Quaternius + 3DAssets.dev (CC0)</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -914,14 +914,21 @@ function scatter(file,count,targetH,minR,maxR,minH,maxH){
 }
 scatter('palm.glb',26,7.5,52,80,0.1,3.5);
 scatter('palm-small.glb',18,5.5,45,78,0.1,4);
-scatter('tree.glb',20,10,8,68,1.2,14);
+scatter('tree.glb',12,10,8,68,1.2,14);
 scatter('fern.glb',36,1.6,6,72,0.4,13);
 scatter('rock.glb',24,2.2,10,82,0,12);
 // v7: more free CC0 models (Quaternius via Poly Pizza)
-scatter('pine.glb',14,11,18,72,2,15);
+scatter('pine.glb',10,11,18,72,2,15);
 scatter('bush.glb',40,1.7,6,74,0.3,13);
 scatter('flower.glb',30,1.1,6,70,0.3,10);
 scatter('mushroom.glb',26,0.9,8,68,0.4,12);
+// v8: best-graphics detailed trees (3DAssets.dev Dense Temperate Forest Flora, CC0)
+scatter('oak.glb',16,11,10,68,1,13);
+scatter('birch.glb',14,10,12,70,0.8,12);
+scatter('willow.glb',10,9,30,76,0.1,4);
+scatter('cherry.glb',12,10,14,68,1,12);
+scatter('spruce.glb',14,13,20,72,2.5,15);
+scatter('maple.glb',14,11,10,68,1,13);
 function placeModel(file,x,z,targetH,rotY){
   loadModel(file,function(g){var c=g.scene;fitModel(c,targetH);
     c.position.x=x;c.position.z=z;c.position.y+=Math.max(heightAt(x,z),0.2)-0.1;c.rotation.y=rotY||0;
