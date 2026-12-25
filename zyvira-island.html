@@ -57,7 +57,7 @@ canvas{display:block}
 <div id="game"></div>
 <div id="vignette"></div>
 <div id="hud">
- <div id="topbar"><h1>🏝️ Zyvira Island — New World</h1><p id="sub">3 Islands • Phase 8: Best Graphics ✨</p></div>
+ <div id="topbar"><h1>🏝️ Zyvira Island — New World</h1><p id="sub">3 Islands • Phase 9: Naye Janwar + Barish 🐻🌧️</p></div>
  <canvas id="minimap" width="264" height="264"></canvas>
  <div id="toast"></div>
  <div id="clock">☀️ Din</div>
@@ -76,12 +76,12 @@ canvas{display:block}
 <div id="dmgFlash"></div>
 <div id="overlay"><div class="card">
  <h1>Zyvira Island</h1><h2>🌍 New World — Scratch Se Nayi Game</h2>
- <p>Teen islands, pahariyan, waterfall, machliyan, janwar, 🧟 zombies aur 👹 monsters — 🎯 missions, 🪙 coins, 👥 team/multiplayer — 🏕️ Village Camp, ⛵ boat — 🌅 din/raat cycle: sunset, sitaaray, chaand, jugnu… aur ab ✨ best graphics: chamakta samandar, suraj ki roshni, zinda rang! Magar khabardar, raat ko 🧟 zombies tez ho jate hain! Doston ko link bhejo, ek hi team code rakho, saath khelo aur chat karo!</p>
+ <p>Teen islands, pahariyan, waterfall, machliyan, janwar, 🧟 zombies aur 👹 monsters — 🎯 missions, 🪙 coins, 👥 team/multiplayer — 🏕️ Village Camp, ⛵ boat — 🌅 din/raat cycle: sunset, sitaaray, chaand, jugnu… ✨ best graphics: chamakta samandar, suraj ki roshni — aur ab 🐔 murghiyan, 🐻 bhalu, 🍂 autumn darakht aur 🌧️ barish wala mausam bhi! Magar khabardar, raat ko 🧟 zombies tez ho jate hain! Doston ko link bhejo, ek hi team code rakho, saath khelo aur chat karo!</p>
  <input id="nameIn" maxlength="16" placeholder="Apna naam likho">
  <input id="teamIn" maxlength="4" placeholder="Team code (4 harf, doston wala — khaali = solo)" style="text-transform:uppercase">
  <select id="gfxSel"><option value="low">Graphics: Low</option><option value="medium">Graphics: Medium</option><option value="high">Graphics: High</option><option value="ultra">Graphics: Ultra</option></select>
  <button id="playBtn">▶ PLAY</button>
- <div class="phase">Phase 8: 3 Islands • Hills • Waterfall • Trees • 🐠 Fish • 🦌 Animals • 🧟 Zombies • 👹 Monsters • 🎯 Missions • 👥 Team • 🏕️ Village Camp • ⛵ Boat • 🌙 Din/Raat • ✨ Best Graphics<br>Aane wala: aur naye models + animation behtari</div>
+ <div class="phase">Phase 9: 3 Islands • Hills • Waterfall • Trees • 🐠 Fish • 🦌 Animals • 🧟 Zombies • 👹 Monsters • 🎯 Missions • 👥 Team • 🏕️ Village Camp • ⛵ Boat • 🌙 Din/Raat • ✨ Best Graphics • 🐔 Murghiyan • 🐻 Bhalu • 🍂 Autumn Trees • 🌧️ Barish<br>Aane wala: aur naye models + animation behtari</div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -310,6 +310,7 @@ plantTrees('bush.glb',Math.round(30*treeMul),1.2,8,1.1,2);
 plantTrees('flower.glb',Math.round(26*treeMul),1.2,7,.7,1.2);
 plantTrees('rock.glb',Math.round(20*treeMul),.4,11,1.2,3.2);
 plantTrees('fern.glb',Math.round(24*treeMul),1.2,8,1,1.8);
+plantTrees('autumn-oak.glb',Math.round(18*treeMul),1.5,7.5,6,9.5); // 🍂 narangi autumn darakht (Kenney CC0)
 
 // ---------- animated grass tufts (wind sway shader) ----------
 var grassUniforms={uTime:{value:0}};
@@ -436,7 +437,7 @@ function addAnimals(file,label,count,targetH,walkSpd,runSpd,homeIdx,temper){
    do{var a=rand(0,6.28),d=rand(6,home.r*.75);
     x=home.x+Math.cos(a)*d;z=home.z+Math.sin(a)*d;tries++;}
    while(heightAt(x,z)<1&&tries<60);
-   c.position.set(x,heightAt(x,z),z);scene.add(c);
+   var fitY=c.position.y;c.position.set(x,heightAt(x,z)+fitY,z);scene.add(c);
    var labelSp=nameSprite(label);scene.add(labelSp);
    var mixer=null,acts={};
    if(g.animations&&g.animations.length){
@@ -448,13 +449,27 @@ function addAnimals(file,label,count,targetH,walkSpd,runSpd,homeIdx,temper){
     if(!acts.walk&&g.animations[0])acts.walk=mixer.clipAction(g.animations[0]);
     if(!acts.idle)acts.idle=acts.walk;
     if(!acts.run)acts.run=acts.walk;}
-   animals.push({g:c,home:home,a:rand(0,6.28),state:'wander',
+   animals.push({g:c,home:home,baseOff:fitY,a:rand(0,6.28),state:'wander',
     stateT:rand(2,7),walkSpd:walkSpd*rand(.85,1.15),runSpd:runSpd,
     temper:temper,mixer:mixer,acts:acts,cur:null,ph:rand(0,6.28),label:labelSp,labelY:targetH+.85});}});}
 addAnimals('deer.glb','🦌 Hiran',[2,3,4,5][Q],2.15,1.5,6.2,[0,1],'shy');
 addAnimals('rabbit.glb','🐰 Khargosh',[2,3,4,5][Q],1.05,1.1,5,[0,2],'shy');
 addAnimals('fox.glb','🦊 Lomri',[1,2,3,3][Q],1.35,1.9,5.6,[1,0],'shy');
 addAnimals('wolf.glb','🐺 Bhediya',[1,1,2,2][Q],1.7,1.6,5.8,[2,1],'wolf');
+addAnimals('bear.glb','🐻 Bhalu',[1,1,2,2][Q],2.35,1.15,4.6,[1,0],'wolf'); // Mint CC0, optimized
+// 🐔 murghiyan Village Camp ke coop ke paas (peck + hop animation)
+(function addChickens(){loadModel('chicken.glb',function(g){
+ var n=[3,4,6,7][Q];
+ for(var i=0;i<n;i++){
+  var c=(i===0)?g.scene:g.scene.clone(true);
+  fitModel(c,rand(.85,1.05));
+  c.traverse(function(o){if(o.isMesh)o.castShadow=Q>0;});
+  var x=41.5+rand(-4,4),z=43+rand(-4,4),fitY=c.position.y;
+  c.position.set(x,heightAt(x,z)+fitY,z);scene.add(c);
+  var labelSp=nameSprite('🐔 Murghi');scene.add(labelSp);
+  animals.push({g:c,home:{x:41.5,z:43,r:15},baseOff:fitY,
+   a:rand(0,6.28),state:'wander',stateT:rand(1,4),walkSpd:rand(.7,1.1),runSpd:3.6,
+   temper:'shy',mixer:null,acts:{},cur:null,ph:rand(0,6.28),label:labelSp,labelY:1.7,peck:true});}});})();
 function animalAction(an,name,ts){
  var next=an.acts[name];if(!next)return;next.timeScale=ts||1;
  if(next!==an.cur){next.reset().fadeIn(.25).play();
@@ -502,7 +517,11 @@ function updateAnimals(dt){
     var tx2=p.x+Math.sin(an.a)*spd*dt,tz2=p.z+Math.cos(an.a)*spd*dt;
     if(heightAt(tx2,tz2)>.65){p.x=tx2;p.z=tz2;}}}
   var hop=(an.state==='flee')?Math.abs(Math.sin(elapsed*9+an.ph))*.14:0;
-  p.y=heightAt(p.x,p.z)+hop;
+  if(an.peck){ // murghi: chalte hue bob, ruk kar dana chugna (peck)
+   if(spd>0){hop+=Math.abs(Math.sin(elapsed*10+an.ph))*.07;an.g.rotation.x=Math.sin(elapsed*10+an.ph)*.12;}
+   else an.g.rotation.x=Math.max(0,Math.sin(elapsed*3.2+an.ph))*.55;}
+  else if(!an.mixer)an.g.rotation.z=Math.sin(elapsed*2.2+an.ph)*(spd>0?.05:.015); // bhalu sway
+  p.y=heightAt(p.x,p.z)+hop+(an.baseOff||0);
   var cur=an.g.rotation.y,d2=((an.a-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
   an.g.rotation.y=cur+d2*(1-Math.exp(-dt*6));
   if(an.label)an.label.position.set(p.x,p.y+an.labelY,p.z);
@@ -894,6 +913,7 @@ function placeProp(file,x,z,targetH,rotY,cb){
   placeProp('mushroom.glb',CAMP.x+Math.cos(ma)*md,CAMP.z+Math.sin(ma)*md,rand(.5,.95),rand(0,6.28));}
  // khazana chest (camp ke paas, chamakta) — qareeb jao to +150 score, ek dafa
  placeProp('chest.glb',CAMP.x-3.2,CAMP.z-3.6,1.35,.7,function(o){chestG=o;});
+ placeProp('coop.glb',41.5,43,2.7,-.7); // 🐔 murghi ghar (Quaternius CC0)
  var cl=nameSprite('🏕️ Village Camp');cl.scale.set(6.4,1.6,1);
  cl.position.set(CAMP.x,heightAt(CAMP.x,CAMP.z)+7.6,CAMP.z);scene.add(cl);
  // boat kinare par, leheron mein hilti hui
@@ -989,7 +1009,9 @@ var MISSIONS=[
  {type:'reach',x:32,z:36,r:10,reward:300,txt:'🏕️ Village Camp tak jao (spawn ke mashriq mein, minimap par narangi nishan)'},
  {type:'reach',x:16,z:60,r:9,reward:320,txt:'⛵ Kinare par khari boat tak jao (camp ke junoob mein samandar kinara)'},
  {type:'nightreach',x:32,z:36,r:9,reward:380,txt:'🌙 Raat hone par Village Camp ke campfire ke paas jao (jugnu aur sitaaray dekho!)'},
- {type:'nightreach',x:-2,z:4,r:8,reward:450,txt:'🌌 Raat ko waterfall pool tak jao — chaandni mein nahana! (zombies se sambhal kar)'}];
+ {type:'nightreach',x:-2,z:4,r:8,reward:450,txt:'🌌 Raat ko waterfall pool tak jao — chaandni mein nahana! (zombies se sambhal kar)'},
+ {type:'reach',x:41.5,z:43,r:8,reward:340,txt:'🐔 Village Camp ke murghi ghar (coop) tak jao — murghiyan dana chugti dekho'},
+ {type:'reach',x:-92,z:-62,r:13,reward:480,txt:'🐻 Green Island ke jungle mein bhalu dhundo (qareeb jao to woh tumhein ghoorega!)'}];
 var missionIdx=-1,curMission=null,missionBase=0,repeatRound=0;
 function missionCount(m){
  if(m.type==='coins')return coinsGot-missionBase;
@@ -1204,7 +1226,7 @@ document.getElementById('playBtn').addEventListener('click',function(){
  myTeam=tc.length===4?tc:'';
  localStorage.setItem('zyvira_gfx',document.getElementById('gfxSel').value);
  document.getElementById('overlay').style.display='none';playing=true;
- document.getElementById('sub').textContent=playerName+' • 3 Islands • Phase 8 ✨'+(myTeam?' • Team '+myTeam:'');
+ document.getElementById('sub').textContent=playerName+' • 3 Islands • Phase 9 🐻'+(myTeam?' • Team '+myTeam:'');
  startMissions();updateTeamHud();initMultiplayer();
  toast('🏝️ Khush Aamdeed '+playerName+'! Pehla mission upar left mein hai 🎯');});
 var mm=document.getElementById('minimap').getContext('2d');
@@ -1299,7 +1321,8 @@ function updateDayNight(dt){
  sunGlow.visible=sy>-.2;
  if(cloudMat){cloudMat.color.setHex(0x2a3550).lerp(_c1.setHex(0xffffff),dayF)
    .lerp(_c1.setHex(0xffb27a),setF*.8);
-  cloudMat.opacity=.55+.33*dayF;}
+  cloudMat.opacity=.55+.33*dayF;
+  cloudMat.color.lerp(_c1.setHex(0x46536b),rainF*.75);}
  document.getElementById('vignette').style.opacity=(.42+.3*nightF+.18*setF).toFixed(2);
  moonBall.position.set(-sx,-sy,-.3).normalize().multiplyScalar(545);
  moonGlow.position.copy(moonBall.position);
@@ -1312,11 +1335,12 @@ function updateDayNight(dt){
   sky.material.uniforms[k].value.copy(SKY_NIGHT[k])
    .lerp(SKY_DAY[k],dayF).lerp(SKY_SET[k],setF*.75);});
  scene.fog.color.setHex(0x0d1730).lerp(_c1.setHex(0xbfe3f2),dayF)
-  .lerp(_c1.setHex(0xf2b183),setF*.6);
- sun.intensity=sy>-.12?(.25+1.35*smooth(0,.55,sy)):nightF*.32;
+  .lerp(_c1.setHex(0xf2b183),setF*.6).lerp(_c1.setHex(0x8fa3b8),rainF*.65);
+ scene.fog.far=[360,430,500,560][Q]*(1-rainF*.45);
+ sun.intensity=(sy>-.12?(.25+1.35*smooth(0,.55,sy)):nightF*.32)*(1-rainF*.55);
  sun.color.setHex(0xfff2d8).lerp(_c1.setHex(0xff8c4a),setF)
   .lerp(_c1.setHex(0x9db8ff),sy<=-.12?1:0);
- hemi.intensity=.16+.46*dayF;
+ hemi.intensity=(.16+.46*dayF)*(1-rainF*.3);
  hemi.color.setHex(0x33477a).lerp(_c1.setHex(0xbfe6ff),dayF);
  renderer.toneMappingExposure=.92+.14*dayF;
  // jugnu sirf raat ko
@@ -1342,6 +1366,59 @@ function updateDayNight(dt){
  wasNight=isNight;
 }
 
+// ---------- Phase 9: barish mausam + girte autumn patte ----------
+var rainF=0,rainState='clear',rainT=rand(38,65),rainToastDone=false;
+var RAIN_N=[0,450,800,1200][Q],rainPos=null,rainLines=null;
+if(RAIN_N){
+ rainPos=new Float32Array(RAIN_N*6);
+ for(var ri=0;ri<RAIN_N;ri++){var rx=rand(-38,38),ry=rand(0,34),rz=rand(-38,38);
+  rainPos.set([rx,ry,rz,rx+.25,ry-1.15,rz],ri*6);}
+ var rg=new THREE.BufferGeometry();
+ rg.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+ rainLines=new THREE.LineSegments(rg,new THREE.LineBasicMaterial(
+  {color:0xbfe0ff,transparent:true,opacity:0}));
+ rainLines.frustumCulled=false;rainLines.visible=false;scene.add(rainLines);}
+var leafPts=null,leafPos=null,LEAF_N=[0,70,120,170][Q];
+if(LEAF_N){
+ leafPos=new Float32Array(LEAF_N*3);
+ for(var li=0;li<LEAF_N;li++)leafPos.set([rand(-45,45),rand(1,16),rand(-45,45)],li*3);
+ var lg=new THREE.BufferGeometry();
+ lg.setAttribute('position',new THREE.BufferAttribute(leafPos,3));
+ leafPts=new THREE.Points(lg,new THREE.PointsMaterial({color:0xff8c3a,size:.34,
+  transparent:true,opacity:.9,depthWrite:false}));
+ leafPts.frustumCulled=false;scene.add(leafPts);}
+function updateWeather(dt){
+ rainT-=dt;
+ if(rainState==='clear'&&rainT<=0){rainState='rain';rainT=rand(24,36);rainToastDone=false;}
+ else if(rainState==='rain'&&rainT<=0){rainState='clear';rainT=rand(55,90);
+  if(playing)toast('☀️ Barish ruk gayi! Aasman saaf ho gaya');}
+ var target=(rainState==='rain')?1:0;
+ rainF+=(target-rainF)*(1-Math.exp(-dt*.45));
+ if(playing&&rainF>.55&&!rainToastDone){rainToastDone=true;
+  toast('🌧️ Barish shuru! Campfire ke paas panah lo 🏕️');}
+ if(rainLines){
+  rainLines.visible=rainF>.02;
+  rainLines.material.opacity=rainF*.5;
+  rainLines.position.set(px,py,pz);
+  if(rainLines.visible)for(var i=0;i<RAIN_N;i++){
+   var y=rainPos[i*6+1]-30*dt;
+   if(y<0){y=rand(28,36);rainPos[i*6]=rand(-38,38);rainPos[i*6+2]=rand(-38,38);}
+   rainPos[i*6+1]=y;rainPos[i*6+3]=rainPos[i*6]+.25;
+   rainPos[i*6+4]=y-1.15;rainPos[i*6+5]=rainPos[i*6+2];}
+  rainLines.geometry.attributes.position.needsUpdate=true;}
+ if(leafPts){ // 🍂 patte hawa mein girte/ghoomte, player ke gird
+  leafPts.position.set(px,0,pz);
+  leafPts.material.opacity=.9*(1-rainF*.7);
+  for(var j=0;j<LEAF_N;j++){
+   var ly=leafPos[j*3+1]-dt*rand(.7,1.3);
+   leafPos[j*3]+=Math.sin(elapsed*2.2+j)*dt*1.6+dt*(.8+rainF*2.4);
+   leafPos[j*3+2]+=Math.cos(elapsed*1.8+j*1.3)*dt*1.2;
+   if(ly<heightAt(px+leafPos[j*3],pz+leafPos[j*3+2])+.2||Math.abs(leafPos[j*3])>48){
+    ly=rand(9,17);leafPos[j*3]=rand(-45,20);leafPos[j*3+2]=rand(-45,45);}
+   leafPos[j*3+1]=ly;}
+  leafPts.geometry.attributes.position.needsUpdate=true;}
+}
+
 // ---------- main loop ----------
 var clock=new THREE.Clock(),elapsed=0,mmTimer=0;
 function animate(){
@@ -1362,7 +1439,7 @@ function animate(){
   var flap=Math.sin(elapsed*9+u.ph)*.65;u.w1.rotation.z=flap;u.w2.rotation.z=-flap;});
 
  updateFish(dt);updateAnimals(dt);updateButterflies(dt);updateEnemies(dt);
- updateCollectibles(dt);updateMissions(dt);updateMultiplayer(dt);updateCamp(dt);updateDayNight(dt);
+ updateCollectibles(dt);updateMissions(dt);updateMultiplayer(dt);updateCamp(dt);updateDayNight(dt);updateWeather(dt);
  if(playing){
   var ix=0,iz=0;
   if(keys.KeyW||keys.ArrowUp)iz-=1;if(keys.KeyS||keys.ArrowDown)iz+=1;
