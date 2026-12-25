@@ -37,3 +37,11 @@ cherry.glb  Wild Cherry Mature    https://3dassets.dev/assets/dense-temperate-fo
 spruce.glb  Norway Spruce Mature  https://3dassets.dev/assets/dense-temperate-forest-flora-spruce-mature-7726aba9
 maple.glb   Sycamore Maple Mature https://3dassets.dev/assets/dense-temperate-forest-flora-sycamore-mature-d1efbf0b
 (Note: oak/cherry/maple bark texture converted WebP->JPEG for three.js r128 compatibility; geometry unchanged.)
+
+Added 2026-12-25 Phase 9 (all CC0 1.0 Public Domain, via Mint https://mint.gg):
+autumn-oak.glb  Low-Poly Autumn Oak Tree  Kenney      CC0 1.0  https://mint.gg/free-3d-models/low-poly-autumn-oak-tree
+coop.glb        Low-Poly Chicken Coop     Quaternius  CC0 1.0  https://mint.gg/free-3d-models/low-poly-chicken-coop
+chicken.glb     Low Poly Chicken          Mint        CC0 1.0  https://mint.gg/free-3d-models/low-poly-chicken
+bear.glb        Low Poly Bear             Mint        CC0 1.0  https://mint.gg/free-3d-models/low-poly-bear
+(Note: chicken/bear optimized for mobile: base texture 2048->512px JPEG,
+normal/metallic maps dropped, geometry quantized; shapes unchanged.)
