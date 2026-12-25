@@ -426,11 +426,12 @@ function nameSprite(text){
  var sp=new THREE.Sprite(new THREE.SpriteMaterial({
   map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));
  sp.scale.set(3.4,.85,1);return sp;}
-function addAnimals(file,label,count,targetH,walkSpd,runSpd,homeIdx,temper){
+function addAnimals(file,label,count,targetH,walkSpd,runSpd,homeIdx,temper,rawH,rawMinY){
  loadModel(file,function(g){
   for(var i=0;i<count;i++){
    var c=(i===0)?g.scene:(THREE.SkeletonUtils?THREE.SkeletonUtils.clone(g.scene):g.scene.clone(true));
-   fitModel(c,targetH);
+   if(rawH){c.scale.setScalar(targetH/rawH);c.position.y=-rawMinY*(targetH/rawH);}
+   else fitModel(c,targetH);
    c.traverse(function(o){if(o.isMesh)o.castShadow=Q>0;});
    var home=ISLANDS[homeIdx[i%homeIdx.length]];
    var x=home.x,z=home.z,tries=0;
@@ -456,13 +457,13 @@ addAnimals('deer.glb','🦌 Hiran',[2,3,4,5][Q],2.15,1.5,6.2,[0,1],'shy');
 addAnimals('rabbit.glb','🐰 Khargosh',[2,3,4,5][Q],1.05,1.1,5,[0,2],'shy');
 addAnimals('fox.glb','🦊 Lomri',[1,2,3,3][Q],1.35,1.9,5.6,[1,0],'shy');
 addAnimals('wolf.glb','🐺 Bhediya',[1,1,2,2][Q],1.7,1.6,5.8,[2,1],'wolf');
-addAnimals('bear.glb','🐻 Bhalu',[1,1,2,2][Q],2.35,1.15,4.6,[1,0],'wolf'); // Mint CC0, optimized
+addAnimals('bear.glb','🐻 Bhalu',[1,1,2,2][Q],2.35,1.15,4.6,[1,0],'wolf',1.578,-0.785); // Mint CC0, optimized
 // 🐔 murghiyan Village Camp ke coop ke paas (peck + hop animation)
 (function addChickens(){loadModel('chicken.glb',function(g){
  var n=[3,4,6,7][Q];
  for(var i=0;i<n;i++){
   var c=(i===0)?g.scene:g.scene.clone(true);
-  fitModel(c,rand(.85,1.05));
+  var csc=rand(.45,.55);c.scale.setScalar(csc);c.position.y=0.947*csc; // asal height 1.897m
   c.traverse(function(o){if(o.isMesh)o.castShadow=Q>0;});
   var x=41.5+rand(-4,4),z=43+rand(-4,4),fitY=c.position.y;
   c.position.set(x,heightAt(x,z)+fitY,z);scene.add(c);
