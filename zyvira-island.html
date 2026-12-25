@@ -54,7 +54,7 @@ canvas{display:block}
 </style></head><body>
 <div id="game"></div>
 <div id="hud">
- <div id="topbar"><h1>🏝️ Zyvira Island — New World</h1><p id="sub">3 Islands • Phase 5: Missions + Team/Multiplayer</p></div>
+ <div id="topbar"><h1>🏝️ Zyvira Island — New World</h1><p id="sub">3 Islands • Phase 6: Village Camp + Boat</p></div>
  <canvas id="minimap" width="264" height="264"></canvas>
  <div id="toast"></div>
  <div id="kills">⚔️ Kills: 0</div>
@@ -72,12 +72,12 @@ canvas{display:block}
 <div id="dmgFlash"></div>
 <div id="overlay"><div class="card">
  <h1>Zyvira Island</h1><h2>🌍 New World — Scratch Se Nayi Game</h2>
- <p>Teen islands, pahariyan, waterfall, machliyan, janwar, 🧟 zombies aur 👹 monsters — aur ab 🎯 missions, 🪙 coins aur 👥 team/multiplayer bhi! Doston ko link bhejo, ek hi team code rakho, saath khelo aur chat karo!</p>
+ <p>Teen islands, pahariyan, waterfall, machliyan, janwar, 🧟 zombies aur 👹 monsters — 🎯 missions, 🪙 coins, 👥 team/multiplayer — aur ab 🏕️ Village Camp (huts, campfire, khazana) aur ⛵ boat bhi! Doston ko link bhejo, ek hi team code rakho, saath khelo aur chat karo!</p>
  <input id="nameIn" maxlength="16" placeholder="Apna naam likho">
  <input id="teamIn" maxlength="4" placeholder="Team code (4 harf, doston wala — khaali = solo)" style="text-transform:uppercase">
  <select id="gfxSel"><option value="low">Graphics: Low</option><option value="medium">Graphics: Medium</option><option value="high">Graphics: High</option><option value="ultra">Graphics: Ultra</option></select>
  <button id="playBtn">▶ PLAY</button>
- <div class="phase">Phase 5: 3 Islands • Hills • Waterfall • Trees • 🐠 Fish • 🦌 Animals • 🧟 Zombies • 👹 Monsters • 🎯 Missions • 👥 Team/Multiplayer<br>Aane wala: aur models, graphics/animation behtari</div>
+ <div class="phase">Phase 6: 3 Islands • Hills • Waterfall • Trees • 🐠 Fish • 🦌 Animals • 🧟 Zombies • 👹 Monsters • 🎯 Missions • 👥 Team • 🏕️ Village Camp • ⛵ Boat<br>Aane wala: aur models, graphics/animation behtari</div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -618,8 +618,9 @@ function updateEnemies(dt){
  atkCd-=dt;atkAnimT-=dt;
  if(dmgFlashV>0){dmgFlashV=Math.max(0,dmgFlashV-dt*1.6);
   document.getElementById('dmgFlash').style.opacity=dmgFlashV*.9;}
- if(playing&&playerHealth>0&&playerHealth<100&&elapsed-lastHurtAt>6){
-  playerHealth=Math.min(100,playerHealth+dt*4.5);setHealthUI();}
+ var nearFire=Math.hypot(px-CAMP.x,pz-CAMP.z)<9;
+ if(playing&&playerHealth>0&&playerHealth<100&&(elapsed-lastHurtAt>6||nearFire)){
+  playerHealth=Math.min(100,playerHealth+dt*(nearFire?11:4.5));setHealthUI();}
  enemies.forEach(function(e){
   var p=e.g.position,u=e.g.userData;
   if(e.deadT>0){ // gira hua, phir ghayab, phir ghar par wapas
@@ -804,6 +805,82 @@ document.getElementById('atkBtn').addEventListener('touchstart',function(e){
  e.preventDefault();doAttack();},{passive:false});
 
 
+
+// ---------- Phase 6: Village Camp (huts, campfire, khazana) + boat ----------
+// Sab models Quaternius CC0 (models/LICENSES.txt), pehle se repo mein thay.
+var CAMP={x:32,z:36};
+var campFlames=[],campSmoke=[],campLight=null,boatG=null,chestG=null,chestOpened=false,campToastShown=false;
+function placeProp(file,x,z,targetH,rotY,cb){
+ loadModel(file,function(g){
+  var o=g.scene;o.traverse(function(m){if(m.isMesh){m.castShadow=Q>0;m.receiveShadow=true;}});
+  fitModel(o,targetH);o.position.x=x;o.position.z=z;o.position.y+=heightAt(x,z)-.06;
+  o.rotation.y=rotY||0;scene.add(o);if(cb)cb(o);});}
+(function buildCamp(){
+ // 3 huts campfire ke gird, munh aag ki taraf
+ [[CAMP.x-8,CAMP.z-6],[CAMP.x+8,CAMP.z-5],[CAMP.x+1,CAMP.z+9]].forEach(function(hp){
+  placeProp('hut.glb',hp[0],hp[1],5.2,Math.atan2(CAMP.x-hp[0],CAMP.z-hp[1]));});
+ placeProp('campfire.glb',CAMP.x,CAMP.z,1.5,0);
+ // aag ke animated sholay (3 cone, flicker + ghoomna)
+ var flameCols=[0xff6a00,0xffa726,0xffd54f];
+ for(var i=0;i<3;i++){
+  var f=new THREE.Mesh(new THREE.ConeGeometry(.62-i*.16,1.7-i*.32,9),
+   new THREE.MeshBasicMaterial({color:flameCols[i],transparent:true,opacity:.82-i*.14}));
+  f.position.set(CAMP.x,heightAt(CAMP.x,CAMP.z)+.95+i*.24,CAMP.z);
+  f.userData.ph=i*2.1;scene.add(f);campFlames.push(f);}
+ campLight=new THREE.PointLight(0xff8c3a,1.15,17,1.6);
+ campLight.position.set(CAMP.x,heightAt(CAMP.x,CAMP.z)+2.1,CAMP.z);scene.add(campLight);
+ // dhuwan: upar uthte, phailte gole (recycle)
+ var smokeMat=new THREE.MeshLambertMaterial({color:0xf2f2f2,transparent:true,opacity:.32});
+ for(var j=0;j<8;j++){
+  var sm=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),smokeMat);
+  sm.userData.t=j/8;scene.add(sm);campSmoke.push(sm);}
+ // props: barrel, crate, fence, mushrooms
+ placeProp('barrel.glb',CAMP.x-4.6,CAMP.z+3.4,1.25,.4);
+ placeProp('barrel.glb',CAMP.x-5.6,CAMP.z+2.2,1.25,1.2);
+ placeProp('crate.glb',CAMP.x+5.2,CAMP.z+3.8,1.15,.3);
+ placeProp('crate.glb',CAMP.x+5.2,CAMP.z+2.4,1.15,.9);
+ for(var k=0;k<5;k++)placeProp('fence.glb',CAMP.x-10+k*3.1,CAMP.z+11.5,1.25,0);
+ for(var m=0;m<7;m++){
+  var ma=rand(0,6.28),md=rand(6,13);
+  placeProp('mushroom.glb',CAMP.x+Math.cos(ma)*md,CAMP.z+Math.sin(ma)*md,rand(.5,.95),rand(0,6.28));}
+ // khazana chest (camp ke paas, chamakta) — qareeb jao to +150 score, ek dafa
+ placeProp('chest.glb',CAMP.x-3.2,CAMP.z-3.6,1.35,.7,function(o){chestG=o;});
+ var cl=nameSprite('🏕️ Village Camp');cl.scale.set(6.4,1.6,1);
+ cl.position.set(CAMP.x,heightAt(CAMP.x,CAMP.z)+7.6,CAMP.z);scene.add(cl);
+ // boat kinare par, leheron mein hilti hui
+ loadModel('boat.glb',function(g){
+  var o=g.scene;o.traverse(function(m){if(m.isMesh)m.castShadow=Q>0;});
+  fitModel(o,6.5);o.position.set(16,-.35,63);o.rotation.y=-.6;
+  scene.add(o);boatG=o;});
+})();
+function updateCamp(dt){
+ campFlames.forEach(function(f,i){
+  var fl=1+Math.sin(elapsed*11+f.userData.ph)*.16+Math.sin(elapsed*23+f.userData.ph*2)*.07;
+  f.scale.set(fl,1+Math.sin(elapsed*9+f.userData.ph)*.22,fl);
+  f.rotation.y=elapsed*(1.6+i*.5)+f.userData.ph;
+  f.position.x=CAMP.x+Math.sin(elapsed*3.1+f.userData.ph)*.07;});
+ if(campLight)campLight.intensity=1.1+Math.sin(elapsed*12.7)*.22+Math.sin(elapsed*29)*.1;
+ campSmoke.forEach(function(sm){
+  sm.userData.t+=dt*.14;if(sm.userData.t>1)sm.userData.t-=1;
+  var t=sm.userData.t;
+  sm.position.set(CAMP.x+Math.sin(t*9+elapsed*.4)*.5+t*2.2,
+   heightAt(CAMP.x,CAMP.z)+2+t*6.5,CAMP.z+t*1.1);
+  var sc=.6+t*2.4;sm.scale.set(sc,sc*.75,sc);});
+ if(boatG){boatG.position.y=-.35+Math.sin(elapsed*1.35)*.22;
+  boatG.rotation.z=Math.sin(elapsed*1.1)*.045;
+  boatG.rotation.x=Math.sin(elapsed*.9+1)*.03;}
+ if(chestG&&!chestOpened)chestG.rotation.y=.7+Math.sin(elapsed*1.8)*.06;
+ if(!playing)return;
+ var dc=Math.hypot(px-CAMP.x,pz-CAMP.z);
+ if(dc<13&&!campToastShown){campToastShown=true;
+  toast('🏕️ Village Camp! Campfire ke paas health jaldi bharti hai ❤️');}
+ if(dc>26)campToastShown=false;
+ if(!chestOpened&&Math.hypot(px-(CAMP.x-3.2),pz-(CAMP.z-3.6))<2.4){
+  chestOpened=true;addScore(150);
+  toast('💰 Khazana mil gaya! +150 score');
+  publishTeamEvent('coin',playerName+' ne Village Camp ka khazana khola 💰');}
+}
+
 // ---------- Phase 5: coins/gems, missions, team/multiplayer ----------
 var score=0,coinsGot=0,gemsGot=0,zombieKills=0,monsterKills=0;
 function addScore(n){score+=n;updateScoreHud();}
@@ -859,7 +936,9 @@ var MISSIONS=[
  {type:'reach',x:102,z:78,r:13,reward:240,txt:'🏖️ Chhota Island tak pahuncho'},
  {type:'coins',n:12,reward:300,txt:'🪙 Aur 12 coins jama karo'},
  {type:'kills',n:6,reward:350,txt:'⚔️ Kul 6 zombies/monsters harao'},
- {type:'reach',x:-14,z:-11,r:9,reward:400,txt:'⛰️ Waterfall wali pahari ki choti tak charho'}];
+ {type:'reach',x:-14,z:-11,r:9,reward:400,txt:'⛰️ Waterfall wali pahari ki choti tak charho'},
+ {type:'reach',x:32,z:36,r:10,reward:300,txt:'🏕️ Village Camp tak jao (spawn ke mashriq mein, minimap par narangi nishan)'},
+ {type:'reach',x:16,z:60,r:9,reward:320,txt:'⛵ Kinare par khari boat tak jao (camp ke junoob mein samandar kinara)'}];
 var missionIdx=-1,curMission=null,missionBase=0,repeatRound=0;
 function missionCount(m){
  if(m.type==='coins')return coinsGot-missionBase;
@@ -1072,7 +1151,7 @@ document.getElementById('playBtn').addEventListener('click',function(){
  myTeam=tc.length===4?tc:'';
  localStorage.setItem('zyvira_gfx',document.getElementById('gfxSel').value);
  document.getElementById('overlay').style.display='none';playing=true;
- document.getElementById('sub').textContent=playerName+' • 3 Islands • Phase 5'+(myTeam?' • Team '+myTeam:'');
+ document.getElementById('sub').textContent=playerName+' • 3 Islands • Phase 6'+(myTeam?' • Team '+myTeam:'');
  startMissions();updateTeamHud();initMultiplayer();
  toast('🏝️ Khush Aamdeed '+playerName+'! Pehla mission upar left mein hai 🎯');});
 var mm=document.getElementById('minimap').getContext('2d');
@@ -1086,6 +1165,9 @@ function drawMinimap(){
  ISLANDS.forEach(function(I){mm.beginPath();
   mm.fillStyle='#e8d29a';mm.arc(mx(I.x),mz(I.z),I.r*.62,0,6.3);mm.fill();
   mm.beginPath();mm.fillStyle='#2f7d26';mm.arc(mx(I.x),mz(I.z),I.r*.5,0,6.3);mm.fill();});
+ mm.beginPath();mm.fillStyle='#ff8c3a';mm.strokeStyle='#fff';mm.lineWidth=2;
+ mm.arc(mx(CAMP.x),mz(CAMP.z),5,0,6.3);mm.fill();mm.stroke();
+ mm.beginPath();mm.fillStyle='#7dd3fc';mm.arc(mx(16),mz(63),4,0,6.3);mm.fill();mm.stroke();
  collectibles.forEach(function(c){if(c.taken)return;
   mm.beginPath();mm.fillStyle=c.gem?'#f0abfc':'#ffd43b';
   mm.arc(mx(c.x),mz(c.z),c.gem?3.4:2.6,0,6.3);mm.fill();});
@@ -1125,7 +1207,7 @@ function animate(){
   var flap=Math.sin(elapsed*9+u.ph)*.65;u.w1.rotation.z=flap;u.w2.rotation.z=-flap;});
 
  updateFish(dt);updateAnimals(dt);updateButterflies(dt);updateEnemies(dt);
- updateCollectibles(dt);updateMissions(dt);updateMultiplayer(dt);
+ updateCollectibles(dt);updateMissions(dt);updateMultiplayer(dt);updateCamp(dt);
  if(playing){
   var ix=0,iz=0;
   if(keys.KeyW||keys.ArrowUp)iz-=1;if(keys.KeyS||keys.ArrowDown)iz+=1;
