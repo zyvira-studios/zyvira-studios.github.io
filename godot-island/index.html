@@ -79,9 +79,9 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-	</head>
+	<style>body{background:#07130d}#status-progress{width:min(70vw,520px);height:18px}#zyvira-load{position:fixed;inset:auto 0 12vh 0;text-align:center;color:#dfffe8;font:700 20px system-ui;text-shadow:0 2px 8px #000;z-index:9;pointer-events:none}@media (orientation:portrait){#zyvira-load:after{content:" — Phone ghumao, Landscape mein khelo";color:#ffd76a}}</style></head>
 	<body>
-		<canvas id="canvas">
+		<div id="zyvira-load">ZYVIRA ISLAND load ho raha hai...</div><canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
 
@@ -104,7 +104,8 @@ body {
     const clean = url.split('?')[0];
     if (clean.endsWith('index.wasm') || clean.endsWith('index.pck')) {
       const base = clean.endsWith('index.wasm') ? 'index.wasm' : 'index.pck';
-      const parts = [base+'.part00', base+'.part01'];
+      const sizes = {'index.wasm': 35376909, 'index.pck': 15846224};
+      const parts = sizes[base] > 18874368 ? [base+'.part00', base+'.part01'] : [base+'.part00'];
       const bufs = [];
       for (const part of parts) {
         const r = await origFetch(part);
@@ -122,7 +123,7 @@ body {
 </script>
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":27436048,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":15846224,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -202,7 +203,7 @@ const engine = new Engine(GODOT_CONFIG);
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
 	} else {
-		setStatusMode('progress');
+		setStatusMode('progress'); var zl=document.getElementById('zyvira-load'); if(zl) zl.style.display='none';
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
