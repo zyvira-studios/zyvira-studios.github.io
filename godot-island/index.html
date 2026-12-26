@@ -104,7 +104,7 @@ body {
     const clean = url.split('?')[0];
     if (clean.endsWith('index.wasm') || clean.endsWith('index.pck')) {
       const base = clean.endsWith('index.wasm') ? 'index.wasm' : 'index.pck';
-      const sizes = {'index.wasm': 35376909, 'index.pck': 15846224};
+      const sizes = {'index.wasm': 35376909, 'index.pck': 15862640};
       const parts = sizes[base] > 18874368 ? [base+'.part00', base+'.part01'] : [base+'.part00'];
       const bufs = [];
       for (const part of parts) {
@@ -123,7 +123,7 @@ body {
 </script>
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":15846224,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":15862640,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
