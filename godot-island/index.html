@@ -100,7 +100,7 @@ body {
 // OPTIMIZE 2026-12-31: parts parallel + streaming progress % (wasm+pck mila kar)
 (function(){
   const origFetch = window.fetch.bind(window);
-  const sizes = {'index.wasm': 35376909, 'index.pck': 13253664};
+  const sizes = {'index.wasm': 35376909, 'index.pck': 13269056};
   const grand = sizes['index.wasm'] + sizes['index.pck'];
   let downloaded = 0;
   function showProgress(){
@@ -151,7 +151,7 @@ body {
 </script>
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13253664,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13269056,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
