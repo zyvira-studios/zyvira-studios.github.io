@@ -79,7 +79,7 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-	<style>body{background:#07130d}#status-progress{width:min(70vw,520px);height:18px}#zyvira-load{position:fixed;inset:auto 0 12vh 0;text-align:center;color:#dfffe8;font:700 20px system-ui;text-shadow:0 2px 8px #000;z-index:9;pointer-events:none}@media (orientation:portrait){#zyvira-load:after{content:" — Phone ghumao, Landscape mein khelo";color:#ffd76a}}</style></head>
+	<style>body{background:#07130d}#status-progress{width:min(70vw,520px);height:18px;accent-color:#37d67a}#zyvira-load{position:fixed;inset:auto 0 12vh 0;text-align:center;color:#dfffe8;font:700 20px system-ui;text-shadow:0 2px 8px #000;z-index:9;pointer-events:none}@media (orientation:portrait){#zyvira-load:after{content:" — Phone ghumao, Landscape mein khelo";color:#ffd76a}}</style></head>
 	<body>
 		<div id="zyvira-load">ZYVIRA ISLAND load ho raha hai...</div><canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -96,34 +96,62 @@ body {
 		</div>
 
 		<script>
-// GitHub web upload 25MB limit: index.wasm split hai, browser mein jod kar do
+// GitHub web upload 25MB limit: index.wasm/pck split hai, browser mein jod kar do.
+// OPTIMIZE 2026-12-31: parts parallel + streaming progress % (wasm+pck mila kar)
 (function(){
   const origFetch = window.fetch.bind(window);
+  const sizes = {'index.wasm': 35376909, 'index.pck': 13236944};
+  const grand = sizes['index.wasm'] + sizes['index.pck'];
+  let downloaded = 0;
+  function showProgress(){
+    const el = document.getElementById('zyvira-load');
+    if (!el) return;
+    const pct = Math.min(100, Math.floor(downloaded / grand * 100));
+    el.textContent = 'ZYVIRA ISLAND load ho raha hai... ' + pct + '% (' +
+      (downloaded/1048576).toFixed(1) + ' / ' + (grand/1048576).toFixed(1) + ' MB)';
+    if (pct >= 100) el.textContent = 'ZYVIRA ISLAND shuru ho raha hai...';
+  }
+  async function fetchPart(part){
+    const r = await origFetch(part);
+    if (!r.ok) throw new Error('part load fail: '+part+' '+r.status);
+    if (!r.body || !r.body.getReader) {
+      const b = await r.arrayBuffer();
+      downloaded += b.byteLength; showProgress();
+      return new Uint8Array(b);
+    }
+    const reader = r.body.getReader();
+    const chunks = []; let len = 0;
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      chunks.push(value); len += value.byteLength;
+      downloaded += value.byteLength; showProgress();
+    }
+    const out = new Uint8Array(len);
+    let off = 0;
+    for (const c of chunks){ out.set(c, off); off += c.byteLength; }
+    return out;
+  }
   window.fetch = async function(input, init){
     const url = (typeof input === 'string') ? input : (input && input.url) || '';
     const clean = url.split('?')[0];
     if (clean.endsWith('index.wasm') || clean.endsWith('index.pck')) {
       const base = clean.endsWith('index.wasm') ? 'index.wasm' : 'index.pck';
-      const sizes = {'index.wasm': 35376909, 'index.pck': 16495216};
       const parts = sizes[base] > 18874368 ? [base+'.part00', base+'.part01'] : [base+'.part00'];
-      const bufs = [];
-      for (const part of parts) {
-        const r = await origFetch(part);
-        if (!r.ok) throw new Error('wasm part load fail: '+part+' '+r.status);
-        bufs.push(await r.arrayBuffer());
-      }
+      const bufs = await Promise.all(parts.map(fetchPart));
       const total = bufs.reduce((a,b)=>a+b.byteLength,0);
       const out = new Uint8Array(total);
-      let off=0; for (const b of bufs){ out.set(new Uint8Array(b), off); off+=b.byteLength; }
+      let off=0; for (const b of bufs){ out.set(b, off); off+=b.byteLength; }
       return new Response(out, {status:200, headers:{'Content-Type': base.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream','Content-Length':String(total)}});
     }
     return origFetch(input, init);
   };
+  showProgress();
 })();
 </script>
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":16495216,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13236944,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -140,7 +168,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		if (mode === 'hidden') {
-			statusOverlay.remove();
+			statusOverlay.remove(); var zl=document.getElementById('zyvira-load'); if(zl) zl.style.display='none';
 			initializing = false;
 			return;
 		}
@@ -203,7 +231,7 @@ const engine = new Engine(GODOT_CONFIG);
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
 	} else {
-		setStatusMode('progress'); var zl=document.getElementById('zyvira-load'); if(zl) zl.style.display='none';
+		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
