@@ -100,12 +100,14 @@ footer{text-align:center;color:#6b7280;font-size:12px;padding:24px}
   <section id="tab-store">
     <div class="hero">
       <h1>🏝️ Zyvira Island — Multiplayer Open World</h1>
-      <p>Apni <b>Zyvira ID</b> banao Google se, username rakho, aur hamari main game <b>Zyvira Island</b> khelo — Godot open world, PUBG Mobile controls, landscape, din/raat, 9 missions, 6 weapons haath mein, fishing + Monster Fish Boss, dukaan, Cave Knight Boss, team code multiplayer aur voice chat. Fast load, PC/laptop/phone optimize — browser mein khelo ya Android APK download karo.</p>
+      <p>Apni <b>Zyvira ID</b> banao Google se, username rakho, aur hamari main game <b>Zyvira Island</b> khelo — Godot open world, PUBG Mobile controls, landscape, din/raat, 9 missions, 6 weapons haath mein, fishing + Monster Fish Boss, dukaan, Cave Knight Boss, team code multiplayer aur voice chat. Play Store ki tarah Install dabao — game phone ki memory (Downloads) mein download hogi, phir Install karke app ki tarah khelo. Browser mein bhi khel sakte ho.</p>
       <p style="margin-top:12px"><button class="btn green" onclick="playGame('godot-island/')">▶ Abhi Khelo</button>
-      <a class="btn" href="ZyviraIsland-Godot.apk" download>📱 APK Download (38.6 MB)</a>
+      <a class="btn" href="https://github.com/zyvira-studios/zyvira-studios.github.io/releases/download/zyvira-store-v1/ZyviraIsland-Godot.apk" download>📱 Install Karo — APK (34.4 MB)</a>
       <button class="btn secondary" onclick="showTab('profile')">👤 Zyvira ID Banao</button></p>
     </div>
     <h2 class="section-title">🎮 Games &amp; Apps</h2>
+    <input type="text" id="storeSearch" placeholder="🔍 Game ya app dhoondo…" oninput="renderStore()" style="max-width:520px">
+    <p class="hint" style="margin-bottom:12px">📱 <b>Install</b> dabane se APK phone ki <b>Downloads memory</b> mein download hoga — bilkul Play Store ki tarah. Download complete ho to <b>Install karo</b> dabao. Pehli dafa Android permission mange ga: <b>“Zyvira ID ko apps install karne do”</b> ON kar dena, phir wapas aa kar Install dabana.</p>
     <div class="grid" id="storeGrid"></div>
   </section>
 
@@ -119,11 +121,7 @@ footer{text-align:center;color:#6b7280;font-size:12px;padding:24px}
   <!-- DOWNLOADS -->
   <section id="tab-downloads" class="hidden">
     <h2 class="section-title">⬇️ Downloads</h2>
-    <div class="panel">
-      <p>Games yahan <b>app ke andar download</b> hoti hain — bilkul Steam ki tarah. Download ke baad game is device ke <b>cache mein save</b> ho jati hai, phir internet slow ho ya band ho to bhi game jaldi khulti hai (multiplayer ke liye internet phir bhi chahiye hoga).</p>
-      <p class="hint" id="dlStorage" style="margin-top:8px"></p>
-      <p class="hint warn" id="dlCacheWarn"></p>
-    </div>
+    <div class="panel"><p>Yahan har game/app ki download halat dikhti hai. <b>Install</b> dabane se APK <b>phone ki memory (Downloads/Zyvira folder)</b> mein download hota hai, notification mein progress bhi aata hai — bilkul Play Store ki tarah. Download ke baad <b>Install karo</b> dabao, app phone mein install ho jayegi. Jo app pehle se install hai us par <b>Open</b> button aayega.</p><p class="hint warn" style="margin-top:8px">Pehli dafa Android permission mange ga: “Zyvira ID ko apps install karne do” — ON karke wapas aao aur Install dabao. Ye sirf ek dafa hota hai.</p><p class="hint" id="dlStorage" style="margin-top:8px"></p><p class="hint warn" id="dlCacheWarn"></p></div>
     <div id="downloadsList"></div>
   </section>
 
@@ -190,10 +188,16 @@ const firebaseConfig = {
   messagingSenderId: "971693604198",
   appId: "1:971693604198:web:b8656f1166e1b60a0ddca7"
 };
+var RELEASE_BASE='https://github.com/zyvira-studios/zyvira-studios.github.io/releases/download/zyvira-store-v1/';
 var GAMES=[
- {id:'island',name:'Zyvira Island',tag:'GODOT · PUBG CONTROLS · MULTIPLAYER + VOICE',icon:'🏝️',img:'zyvira-island-pubg.jpg',grad:'linear-gradient(135deg,#065f46,#0ea5e9)',desc:'Ek bara jungle island open world — PUBG Mobile controls landscape mein, 6 weapons haath mein (mukka, kulhari, rifle, pistol, shotgun, bow), din/raat cycle, 9 missions, zombies, monsters, Lich, Jungle Beast aur Cave Knight Boss. Fishing types (aam/bari/sunehri), rod upgrade, Monster Fish Boss aur village dukaan. Team code multiplayer + voice chat (MIC dabaa kar bolo), character selection, soldier teammate, Continue/auto-save. Fast load (15.8 MB) — PC, laptop aur phone sab par optimize.',play:'godot-island/',download:'ZyviraIsland-Godot.apk',assets:[{u:'godot-island/index.html',s:6642},{u:'godot-island/index.js',s:331495},{u:'godot-island/index.pck.part00',s:15862640},{u:'godot-island/index.wasm.part00',s:18874368},{u:'godot-island/index.wasm.part01',s:16502541},{u:'godot-island/index.png',s:21443},{u:'godot-island/index.icon.png',s:5678},{u:'godot-island/index.apple-touch-icon.png',s:12153},{u:'godot-island/index.audio.worklet.js',s:7298}]},
- {id:'friendsconnect',name:'FriendsConnect',tag:'SOCIAL APP',icon:'💬',grad:'linear-gradient(135deg,#1e3a8a,#7c3aed)',desc:'Doston se chat, voice/video call — encrypted messages ke saath.',play:'friendsconnect.html',download:'FriendsConnect.apk',assets:[{u:'friendsconnect.html',s:9861}]},
- {id:'noor',name:'Noor Library',tag:'ISLAMIC APP',icon:'📖',grad:'linear-gradient(135deg,#1e1b4b,#9333ea)',desc:'Complete Quran tarjume ke saath, Hadith, Tafseer, Duayein — Urdu/English.',play:'noor-library.html',download:'NoorLibrary.apk',assets:[{u:'noor-library.html',s:134978}]}
+ {id:'island',name:'Zyvira Island',tag:'MULTIPLAYER OPEN WORLD',icon:'🏝️',img:'zyvira-island-pubg.jpg',grad:'linear-gradient(135deg,#065f46,#0ea5e9)',desc:'Bara jungle island open world — PUBG Mobile controls, 6 weapons, din/raat, 9 missions, zombies, monsters, Cave Knight Boss, fishing, dukaan, team code multiplayer + voice chat. Phone mein install karke khelo ya browser mein.',play:'godot-island/',apk:'ZyviraIsland-Godot.apk',pkg:'com.zyvirastudios.islandgodot',size:36015537},
+ {id:'neondrift',name:'Neon Drift Arena',tag:'CAR DRIFT RACING',icon:'🏎️',img:'neon-drift.jpg',grad:'linear-gradient(135deg,#831843,#7c3aed)',desc:'Neon raat ke sheher mein car drift — 90 second, coins, checkpoint ring aur drift chain bonus x5 tak.',apk:'NeonDriftArena.apk',pkg:'com.zyvirastudios.neondrift',size:22929189,windows:'neon-drift-arena-windows.zip'},
+ {id:'zombiewave',name:'Zombie Wave Defense',tag:'ZOMBIE SHOOTER',icon:'🧟',img:'zombie-wave.jpg',grad:'linear-gradient(135deg,#14532d,#365314)',desc:'Zombies ki waves har taraf se — goli maro, health/ammo uthao, kitni waves survive kar sakte ho?',apk:'ZombieWaveDefense.apk',pkg:'com.zyvirastudios.zombiewave',size:22920864,windows:'zombie-wave-defense-windows.zip'},
+ {id:'skyparkour',name:'Sky Parkour Runner',tag:'ENDLESS RUNNER',icon:'🏃',img:'sky-parkour.jpg',grad:'linear-gradient(135deg,#0369a1,#38bdf8)',desc:'Badalon ke upar platforms par daud — jump, slide, lane badlo, coins jama karo, girna mat!',apk:'SkyParkourRunner.apk',pkg:'com.zyvirastudios.skyparkour',size:22917018,windows:'sky-parkour-runner-windows.zip'},
+ {id:'piratecannon',name:'Pirate Cannon Defense',tag:'TOWER DEFENSE',icon:'🏴‍☠️',img:'pirate-cannon.jpg',grad:'linear-gradient(135deg,#7c2d12,#b45309)',desc:'Samandar se aati pirate kashtiyon ko cannon towers se roko — 15 waves, tower upgrade, qila bachao!',apk:'PirateCannonDefense.apk',pkg:'com.zyvirastudios.piratecannon',size:22949786,windows:'pirate-cannon-defense-windows.zip'},
+ {id:'friendsconnect',name:'FriendsConnect',tag:'SOCIAL APP',icon:'💬',grad:'linear-gradient(135deg,#1e3a8a,#7c3aed)',desc:'Doston se chat, voice/video call — encrypted messages ke saath.',play:'friendsconnect.html',apk:'FriendsConnect.apk',pkg:'com.mushussain54.friendsconnect',size:5979067},
+ {id:'noor',name:'Noor Library',tag:'ISLAMIC APP',icon:'📖',grad:'linear-gradient(135deg,#1e1b4b,#9333ea)',desc:'Complete Quran tarjume ke saath, Hadith, Tafseer, Duayein — Urdu/English.',play:'noor-library.html',apk:'NoorLibrary.apk',pkg:'com.zyvirastudios.noorlibrary',size:120811},
+ {id:'zyviraid',name:'Zyvira ID App',tag:'STORE APP',icon:'🛒',grad:'linear-gradient(135deg,#7c3aed,#db2777)',desc:'Yehi store phone app ki tarah — Play Store style download/install, profile aur library ek jagah.',apk:'ZyviraID.apk',pkg:'com.zyvirastudios.zyviraid',size:25385}
 ];
 var currentUser=null,myProfile=null,db=null,auth=null;
 try{
@@ -227,29 +231,63 @@ function toggleLibrary(id){
   else{lib.push(id);toast('✅ Library mein add ho gaya');addXp(10);}
   setLibrary(lib);renderStore();renderLibrary();
 }
-function gameSize(g){return g.assets.reduce(function(a,x){return a+x.s;},0);}
+function gameSize(g){return g.size||0;}
 function fmtMB(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(0)+' KB';return (b/1048576).toFixed(1)+' MB';}
+function isNativeApp(){return !!(window.ZyviraNative&&window.ZyviraNative.isNative&&window.ZyviraNative.isNative());}
+function apkUrl(g){return RELEASE_BASE+g.apk;}
+function nativeState(g){
+  if(!isNativeApp())return null;
+  try{return JSON.parse(window.ZyviraNative.getDownloadState(g.apk));}catch(e){return null;}
+}
 function dlButtons(g){
+  var play=g.play?'<button class="btn secondary" onclick="playGame(\''+g.play+'\')">▶ Browser mein Khelo</button>':'';
+  var win=g.windows?'<a class="btn secondary" href="'+RELEASE_BASE+g.windows+'" download>💻 Windows Download</a>':'';
+  var installed=false;
+  if(isNativeApp()&&g.pkg){try{installed=window.ZyviraNative.isInstalled(g.pkg);}catch(e){}}
+  if(installed)
+    return '<div class="dlmeta"><span class="ok">✅ Phone mein install hai</span></div>'
+      +'<div class="card-actions"><button class="btn green" onclick="openInstalled(\''+g.id+'\')">▶ Open</button>'+play+win+'</div>';
   var st=dlState[g.id]||{status:'idle'};
-  var apk=g.download?'<a class="btn secondary" href="'+g.download+'" download>📱 APK Download</a>':'';
+  var ns=nativeState(g);
+  if(ns&&(ns.state==='running'||ns.state==='pending'||ns.state==='paused'))
+    st={status:'downloading',got:ns.bytes,total:ns.total,pct:ns.progress};
+  else if(ns&&ns.state==='done'&&st.status!=='downloading')
+    st={status:'done'};
   if(st.status==='done')
-    return '<div class="dlmeta"><span class="ok">✅ Downloaded</span> • '+fmtMB(gameSize(g))+' • offline bhi chalegi (multiplayer ke liye internet chahiye)</div>'
-      +'<div class="card-actions"><button class="btn green" onclick="playGame(\''+g.play+'\')">▶ Play</button>'+apk
-      +'<button class="btn secondary" onclick="deleteDownload(\''+g.id+'\')">🗑️ Delete</button></div>';
-  if(st.status==='downloading'||st.status==='queued'){
-    var pct=st.status==='queued'?0:Math.min(100,Math.round((st.got||0)/gameSize(g)*100));
-    var meta=st.status==='queued'?'⏳ Queue mein hai…'
-      :pct+'% • '+fmtMB(st.got||0)+' / '+fmtMB(gameSize(g))+(st.speed?' • '+fmtMB(st.speed)+'/s':'')+(st.eta?' • ~'+st.eta+'s baqi':'');
-    return '<div class="dlbar"><div style="width:'+pct+'%"></div></div><div class="dlmeta">⬇️ '+meta+'</div>'
+    return '<div class="dlmeta"><span class="ok">✅ Download ho gaya — phone ki Downloads memory mein hai</span></div>'
+      +'<div class="card-actions"><button class="btn green" onclick="installGame(\''+g.id+'\')">📲 Install karo</button>'+play+win+'</div>';
+  if(st.status==='downloading'){
+    var pct=st.pct!=null?st.pct:(g.size?Math.min(100,Math.round((st.got||0)/g.size*100)):0);
+    return '<div class="dlbar"><div style="width:'+pct+'%"></div></div>'
+      +'<div class="dlmeta">⬇️ Download ho raha hai… '+pct+'%'+(st.total?' • '+fmtMB(st.got||0)+' / '+fmtMB(st.total):'')+' • phone memory mein save ho raha hai</div>'
       +'<div class="card-actions"><button class="btn secondary" onclick="cancelDownload(\''+g.id+'\')">✖ Cancel</button></div>';
   }
+  if(st.status==='browser')
+    return '<div class="dlmeta">⬇️ Browser download shuru ho gaya — upar notification mein progress dekho. Complete ho to Downloads folder se file khol kar <b>Install</b> karo.</div>'
+      +'<div class="card-actions"><a class="btn green" href="'+apkUrl(g)+'" download>🔄 Dobara Download</a>'+play+win+'</div>';
   if(st.status==='error')
-    return '<div class="dlmeta"><span class="err">❌ Download ruk gaya'+(st.error?': '+esc(st.error):'')+'</span></div>'
-      +'<div class="card-actions"><button class="btn green" onclick="playGame(\''+g.play+'\')">▶ Play</button>'
-      +'<button class="btn" onclick="startDownload(\''+g.id+'\')">🔄 Dobara Download Karo</button>'+apk+'</div>';
-  return '<div class="card-actions"><button class="btn green" onclick="playGame(\''+g.play+'\')">▶ Play</button>'
-    +'<button class="btn" onclick="startDownload(\''+g.id+'\')">⬇️ Download ('+fmtMB(gameSize(g))+')</button>'+apk+'</div>';
+    return '<div class="dlmeta"><span class="err">❌ Download ruk gaya — internet check karke dobara try karo</span></div>'
+      +'<div class="card-actions"><button class="btn green" onclick="startDownload(\''+g.id+'\')">🔄 Dobara Install Karo</button>'+play+win+'</div>';
+  return '<div class="card-actions"><button class="btn green" onclick="startDownload(\''+g.id+'\')">📲 Install ('+fmtMB(g.size)+')</button>'+play+win+'</div>';
 }
+function openInstalled(id){
+  var g=GAMES.filter(function(x){return x.id===id;})[0];if(!g)return;
+  if(isNativeApp()&&window.ZyviraNative.openApp(g.pkg))return;
+  if(g.play)playGame(g.play);else toast('App phone ki home screen se kholo');
+}
+function installGame(id){
+  var g=GAMES.filter(function(x){return x.id===id;})[0];if(!g)return;
+  if(isNativeApp()){
+    var ok=window.ZyviraNative.installApk(g.apk);
+    if(!ok)toast('Permission ON karke wapas aao, phir Install karo dabao');
+  }else{
+    toast('Downloads folder se '+g.apk+' khol kar Install karo');
+  }
+}
+window.onNativeDownloadComplete=function(fileName){
+  GAMES.forEach(function(g){if(g.apk===fileName){dlState[g.id]={status:'done'};toast('✅ '+g.name+' download ho gaya — Install karo dabao');addXp(15);}});
+  dlRenderTimer=0;refreshDlUI();
+};
 function gameCard(g){
   var inLib=getLibrary().indexOf(g.id)>=0;
   return '<div class="card"><div class="cover" style="background:'+(g.img?('url('+g.img+') center/cover no-repeat'):g.grad)+'"><span class="tag">'+g.tag+'</span>'+(g.img?'':g.icon)+'</div>'
@@ -258,7 +296,7 @@ function gameCard(g){
     +'<div class="card-actions"><button class="btn secondary" onclick="toggleLibrary(\''+g.id+'\')">'+(inLib?'✓ Library mein hai':'➕ Library')+'</button></div>'
     +'</div></div>';
 }
-function renderStore(){$('storeGrid').innerHTML=GAMES.map(gameCard).join('');}
+function renderStore(){var q=(($('storeSearch')||{}).value||'').toLowerCase();var list=GAMES.filter(function(g){return !q||g.name.toLowerCase().indexOf(q)>=0||g.tag.toLowerCase().indexOf(q)>=0;});$('storeGrid').innerHTML=list.length?list.map(gameCard).join(''):'<div class="panel"><p>Koi game nahi mili — naam dobara check karo.</p></div>';}
 function renderLibrary(){
   var lib=getLibrary();
   var games=GAMES.filter(function(g){return lib.indexOf(g.id)>=0;});
@@ -440,126 +478,72 @@ document.addEventListener('input',function(e){
 });
 
 
-/* ---------- In-app Downloads (Steam style, Cache Storage) ---------- */
-var DL_CACHE='zyvira-games-v1';
-var dlState={}, dlQueue=[], dlActive=null, dlAbort=null, dlRenderTimer=0;
-function dlRecords(){try{return JSON.parse(localStorage.getItem('zyvira_downloads')||'{}');}catch(e){return{};}}
-function saveDlRecord(id,rec){var r=dlRecords();if(rec)r[id]=rec;else delete r[id];localStorage.setItem('zyvira_downloads',JSON.stringify(r));}
-function cacheAvailable(){return ('caches' in window);}
+
+/* ---------- Play Store style Downloads (phone memory) ---------- */
+var dlState={}, dlRenderTimer=0, dlPoll=null;
 function refreshDlUI(){
-  var now=Date.now(); if(now-dlRenderTimer<300)return; dlRenderTimer=now;
+  var now=Date.now(); if(now-dlRenderTimer<400)return; dlRenderTimer=now;
   renderStore(); renderLibrary(); renderDownloads();
-  var isl=dlState['island'],hb=document.getElementById('heroDlBtn');
-  if(hb&&isl){
-    if(isl.status==='done')hb.textContent='✅ Island Downloaded hai';
-    else if(isl.status==='downloading')hb.textContent='⬇️ Download ho raha hai… '+Math.min(100,Math.round((isl.got||0)/7259150*100))+'%';
-    else if(isl.status==='queued')hb.textContent='⏳ Queue mein hai…';
-  }
 }
 function renderDownloads(){
   var list=document.getElementById('downloadsList'); if(!list)return;
-  var recs=dlRecords(), total=0;
-  GAMES.forEach(function(g){if(recs[g.id])total+=recs[g.id].size||gameSize(g);});
   var st=document.getElementById('dlStorage');
-  if(st)st.innerHTML='💾 Downloaded games kul: <b>'+fmtMB(total)+'</b> is device ke cache mein save hain.';
-  var warn=document.getElementById('dlCacheWarn');
-  if(warn&&!cacheAvailable())warn.textContent='⚠️ Is browser/app mein cache download available nahi hai — games online Play hongi, ya APK download kar lo jahan option hai.';
+  if(st)st.innerHTML=isNativeApp()
+    ?'📱 Zyvira ID app se download phone ki <b>Downloads/Zyvira</b> memory mein save hota hai.'
+    :'🌐 Browser se download phone ki <b>Downloads</b> memory mein save hota hai. Zyvira ID app mein progress aur Install button yahin milega.';
+  var warn=document.getElementById('dlCacheWarn'); if(warn)warn.textContent='';
   list.innerHTML=GAMES.map(function(g){
-    var s2=dlState[g.id]||{status:'idle'};
-    var status=s2.status==='done'?'<span class="ok">✅ Downloaded</span>'+(recs[g.id]?' • '+new Date(recs[g.id].date).toLocaleDateString():'')
-      :s2.status==='downloading'?'⬇️ Download ho raha hai…'
-      :s2.status==='queued'?'⏳ Queue mein hai'
-      :s2.status==='error'?'<span class="err">❌ Ruk gaya — dobara try karo</span>'
-      :'Abhi download nahi hui';
-    return '<div class="dlrow"><div class="ic">'+g.icon+'</div><div class="grow"><b>'+esc(g.name)+'</b> <span class="sizebadge">'+fmtMB(gameSize(g))+'</span>'
+    var ns=nativeState(g);
+    var status='Abhi download nahi hui — Install dabao';
+    if(isNativeApp()&&g.pkg&&window.ZyviraNative.isInstalled(g.pkg))status='<span class="ok">✅ Phone mein install hai</span>';
+    else if(ns&&ns.state==='done')status='<span class="ok">✅ Downloaded — Install karo dabao</span>';
+    else if(ns&&(ns.state==='running'||ns.state==='pending'))status='⬇️ Download ho raha hai… '+ns.progress+'%';
+    else if((dlState[g.id]||{}).status==='browser')status='⬇️ Browser download shuru — notification dekho';
+    return '<div class="dlrow"><div class="ic">'+g.icon+'</div><div class="grow"><b>'+esc(g.name)+'</b> <span class="sizebadge">'+fmtMB(g.size)+'</span>'
       +'<div class="dlmeta">'+status+'</div>'+dlButtons(g)+'</div></div>';
   }).join('');
 }
 function startDownload(id){
   var g=GAMES.filter(function(x){return x.id===id;})[0]; if(!g)return;
-  if(!cacheAvailable()){toast('⚠️ Is app/browser mein download cache available nahi — APK wala option use karo ya online khelo');return;}
-  var st=dlState[id];
-  if(st&&(st.status==='downloading'||st.status==='queued'||st.status==='done')){showTab('downloads');return;}
-  dlState[id]={status:'queued',got:0};
-  dlQueue.push(id);
-  toast('⬇️ '+g.name+' download queue mein lag gayi');
-  refreshDlUI(); processDlQueue();
+  if(isNativeApp()){
+    dlState[id]={status:'downloading',got:0,pct:0};
+    window.ZyviraNative.downloadApk(apkUrl(g),g.apk);
+    toast('⬇️ '+g.name+' download shuru — phone memory mein save hoga');
+    startDlPoll();
+  }else{
+    dlState[id]={status:'browser'};
+    var a=document.createElement('a');a.href=apkUrl(g);a.download=g.apk;
+    document.body.appendChild(a);a.click();a.remove();
+    toast('⬇️ '+g.name+' download shuru — complete ho to Downloads se Install karo');
+  }
+  dlRenderTimer=0;refreshDlUI();
 }
 function cancelDownload(id){
-  dlQueue=dlQueue.filter(function(x){return x!==id;});
-  if(dlActive===id&&dlAbort)dlAbort.abort();
-  else{dlState[id]={status:'idle'};refreshDlUI();}
-}
-async function processDlQueue(){
-  if(dlActive||!dlQueue.length)return;
-  var id=dlQueue.shift(); dlActive=id;
-  var g=GAMES.filter(function(x){return x.id===id;})[0];
-  var total=gameSize(g), got=0, startT=Date.now();
-  dlState[id]={status:'downloading',got:0}; refreshDlUI();
-  dlAbort=('AbortController' in window)?new AbortController():null;
-  try{
-    var cache=await caches.open(DL_CACHE);
-    for(var i=0;i<g.assets.length;i++){
-      var a=g.assets[i];
-      var res=await fetch(a.u,{signal:dlAbort?dlAbort.signal:undefined});
-      if(!res.ok)throw new Error(a.u+' ('+res.status+')');
-      var blob;
-      if(res.body&&res.body.getReader){
-        var reader=res.body.getReader(),chunks=[];
-        while(true){
-          var part=await reader.read(); if(part.done)break;
-          chunks.push(part.value); got+=part.value.length;
-          var secs=(Date.now()-startT)/1000;
-          dlState[id].got=got;
-          dlState[id].speed=secs>1?got/secs:0;
-          dlState[id].eta=dlState[id].speed?Math.max(1,Math.round((total-got)/dlState[id].speed)):0;
-          refreshDlUI();
-        }
-        blob=new Blob(chunks,{type:res.headers.get('content-type')||'application/octet-stream'});
-      }else{
-        blob=await res.blob(); got+=a.s; dlState[id].got=got; refreshDlUI();
-      }
-      await cache.put(a.u,new Response(blob,{headers:{'Content-Type':blob.type||'application/octet-stream'}}));
-    }
-    dlState[id]={status:'done',got:total};
-    saveDlRecord(id,{date:new Date().toISOString(),size:total,files:g.assets.length});
-    toast('✅ '+g.name+' download ho gayi! Ab offline bhi chalegi');
-    addXp(15);
-  }catch(e){
-    if(e&&e.name==='AbortError'){dlState[id]={status:'idle'};toast('Download cancel ho gaya');}
-    else{dlState[id]={status:'error',error:(e&&e.message)||'internet masla'};toast('❌ '+g.name+' download ruk gaya — dobara try karo');}
-  }
-  dlActive=null; dlAbort=null; dlRenderTimer=0; refreshDlUI(); processDlQueue();
-}
-async function deleteDownload(id){
   var g=GAMES.filter(function(x){return x.id===id;})[0]; if(!g)return;
-  try{
-    if(cacheAvailable()){
-      var cache=await caches.open(DL_CACHE);
-      for(var i=0;i<g.assets.length;i++)await cache.delete(g.assets[i].u);
-    }
-  }catch(e){}
-  saveDlRecord(id,null);
+  if(isNativeApp()&&window.ZyviraNative.cancelDownload)window.ZyviraNative.cancelDownload(g.apk);
   dlState[id]={status:'idle'};
-  toast('🗑️ '+g.name+' download delete ho gaya, jagah khaali ho gayi');
-  dlRenderTimer=0; refreshDlUI();
+  toast('Download cancel ho gaya');
+  dlRenderTimer=0;refreshDlUI();
 }
-async function initDownloads(){
-  var recs=dlRecords();
-  for(var i=0;i<GAMES.length;i++){
-    var g=GAMES[i];
-    if(!recs[g.id]){dlState[g.id]={status:'idle'};continue;}
-    var ok=false;
-    try{
-      if(cacheAvailable()){
-        var cache=await caches.open(DL_CACHE);
-        ok=!!(await cache.match(g.play));
-      }
-    }catch(e){}
-    if(ok)dlState[g.id]={status:'done',got:gameSize(g)};
-    else{saveDlRecord(g.id,null);dlState[g.id]={status:'idle'};}
-  }
-  dlRenderTimer=0; refreshDlUI();
+function startDlPoll(){
+  if(dlPoll||!isNativeApp())return;
+  dlPoll=setInterval(function(){
+    var active=false;
+    GAMES.forEach(function(g){
+      var ns=nativeState(g); if(!ns)return;
+      if(ns.state==='running'||ns.state==='pending'||ns.state==='paused'){active=true;dlState[g.id]={status:'downloading',got:ns.bytes,total:ns.total,pct:ns.progress};}
+      else if(ns.state==='done'&&(dlState[g.id]||{}).status==='downloading'){dlState[g.id]={status:'done'};toast('✅ '+g.name+' download ho gaya — Install karo dabao');}
+      else if(ns.state==='failed'&&(dlState[g.id]||{}).status==='downloading'){dlState[g.id]={status:'error'};}
+    });
+    dlRenderTimer=0;refreshDlUI();
+    if(!active){clearInterval(dlPoll);dlPoll=null;}
+  },1000);
+}
+function deleteDownload(id){cancelDownload(id);}
+function initDownloads(){
+  GAMES.forEach(function(g){dlState[g.id]={status:'idle'};});
+  if(isNativeApp())startDlPoll();
+  dlRenderTimer=0;refreshDlUI();
 }
 
 renderStore();renderLibrary();renderDownloads();initDownloads();initGfx();deviceInfo();renderAuthArea();
